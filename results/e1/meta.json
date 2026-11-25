@@ -1,0 +1,66 @@
+{
+  "experiment": "e1",
+  "created_utc": "2026-11-25T15:09:35Z",
+  "git_commit": "72cfc078a47f176a1a73adac330269d1856644e1",
+  "git_dirty": false,
+  "ceph_image": "quay.io/ceph/ceph:v19.2.7-20261009@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e",
+  "ceph_version": "ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)",
+  "tunables": {
+    "allowed_bucket_algs": 54,
+    "choose_local_fallback_tries": 0,
+    "choose_local_tries": 0,
+    "choose_total_tries": 50,
+    "chooseleaf_descend_once": 1,
+    "chooseleaf_stable": 1,
+    "chooseleaf_vary_r": 1,
+    "has_msr_rules": 0,
+    "has_v2_rules": 0,
+    "has_v3_rules": 0,
+    "has_v5_rules": 0,
+    "legacy_tunables": 0,
+    "minimum_required_version": "jewel",
+    "msr_collision_tries": 100,
+    "msr_descents": 100,
+    "optimal_tunables": 1,
+    "profile": "jewel",
+    "require_feature_tunables": 1,
+    "require_feature_tunables2": 1,
+    "require_feature_tunables3": 1,
+    "require_feature_tunables5": 1,
+    "straw_calc_version": 1
+  },
+  "n_entries": 100000,
+  "replicas": 3,
+  "x_min": 0,
+  "x_max": 99999,
+  "seed": null,
+  "params_file": "params/e1.yaml",
+  "params_sha256": "c9099184766d77b3f7f5d6c861b8c763d2e92255fc8e4203bcdeea5713b255a3",
+  "hardware": {
+    "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_count": 12,
+    "ram_gb": 15.5,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-43-generic",
+    "docker_version": "29.10.0"
+  },
+  "extra": {
+    "tunables_by_scenario": {
+      "has_v4_buckets": {
+        "uniform-n100-hom": 0,
+        "list-n100-hom": 0,
+        "list-n100-het": 0,
+        "tree-n64-hom": 0,
+        "tree-n64-het": 0,
+        "straw-n100-hom": 0,
+        "straw-n100-het": 0,
+        "straw2-n100-hom": 1,
+        "straw2-n100-het": 1,
+        "straw2-n10-hom": 1,
+        "straw2-n10-het": 1,
+        "straw2-n1000-hom": 1,
+        "straw2-n1000-het": 1
+      }
+    }
+  }
+}
