@@ -94,3 +94,30 @@ def test_hardware_fields_from_proc():
         "kernel": "6.8.0-48-generic",
         "docker_version": "29.10.0",
     }
+
+
+def _git(repo, *args):
+    import subprocess
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
+def test_git_dirty_ignores_results_dir(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "results" / "e1").mkdir(parents=True)
+    (repo / "src.py").write_text("x = 1\n")
+    (repo / "results" / "e1" / "old.csv").write_text("a\n")
+    _git(repo, "init", "-q")
+    _git(repo, "add", ".")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
+    assert meta.git_dirty(repo) is False
+    # saídas dos experimentos (novas ou regeneradas) não sujam a árvore (S-56)
+    (repo / "results" / "e2a").mkdir()
+    (repo / "results" / "e2a" / "e2a.csv").write_text("b\n")
+    (repo / "results" / "e1" / "old.csv").write_text("mudou\n")
+    assert meta.git_dirty(repo) is False
+    # código não commitado continua sujando
+    (repo / "novo.py").write_text("y = 2\n")
+    assert meta.git_dirty(repo) is True
+    (repo / "novo.py").unlink()
+    (repo / "src.py").write_text("x = 3\n")
+    assert meta.git_dirty(repo) is True

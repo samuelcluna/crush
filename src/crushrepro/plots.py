@@ -279,3 +279,60 @@ def plot_e2c(results_dir: Path):
         axes[0].legend(loc="lower left")
         save_png(fig, results_dir / "fig_e2c.png", width_in=wide)
     return fig
+
+
+
+E3A_TICKS = [64, 512, 4096, 32768]
+
+
+def plot_e3a(results_dir: Path):
+    """Fig. 7: µs por mapeamento × devices; X log (64 a 32768), barras de erro de 1 desvio."""
+    results_dir = Path(results_dir)
+    data: dict[str, list[tuple[int, float, float]]] = {}
+    for r in _read_csv(results_dir / "e3a.csv"):
+        data.setdefault(r["series"], []).append((int(r["n_devices"]), float(r["mean_us"]), float(r["std_us"])))
+    with plt.rc_context(STYLE):
+        fig, ax = _new_figure()
+        for i, (series, label) in enumerate(E2A_LABELS.items()):
+            points = sorted(data.get(series, []))
+            if points:
+                n, mean, std = zip(*points)
+                ax.errorbar(n, mean, yerr=std, color=CATEGORICAL[i], linewidth=0.9, marker="o", markersize=2,
+                            capsize=1.5, elinewidth=0.6, label=label)
+        ax.set_xscale("log")
+        ax.set_xticks(E3A_TICKS, labels=[str(n) for n in E3A_TICKS])
+        ax.minorticks_off()
+        ax.set_xlabel("devices no cluster")
+        ax.set_yscale("log")   # S-55
+        ax.set_ylabel("tempo por mapeamento (µs)")
+        ax.legend(loc="upper left", fontsize=4.5)
+        save_png(fig, results_dir / "fig_e3a_fig7.png")
+    return fig
+
+
+
+E3B_ALGS = ("uniform", "tree", "list", "straw", "straw2")
+
+
+def plot_e3b(results_dir: Path):
+    """Fig. 8: µs por chamada de c(r, x) × tamanho do bucket (4 a 40), barras de erro de 1 desvio."""
+    results_dir = Path(results_dir)
+    data: dict[str, list[tuple[int, float, float]]] = {}
+    for r in _read_csv(results_dir / "e3b.csv"):
+        data.setdefault(r["series"], []).append((int(r["bucket_size"]), float(r["mean_us"]), float(r["std_us"])))
+    with plt.rc_context(STYLE):
+        fig, ax = _new_figure()
+        for i, alg in enumerate(E3B_ALGS):
+            points = sorted(data.get(alg, []))
+            if points:
+                n, mean, std = zip(*points)
+                ax.errorbar(n, mean, yerr=std, color=CATEGORICAL[i], linewidth=0.9, marker="o", markersize=2,
+                            capsize=1.5, elinewidth=0.6, label=alg)
+        ax.set_xlim(2, 42)
+        ax.set_xticks(range(4, 41, 4))
+        ax.set_xlabel("tamanho do bucket")
+        ax.set_ylabel("tempo por chamada de c(r, x) (µs)")
+        ax.set_ylim(bottom=0)
+        ax.legend(loc="upper left")
+        save_png(fig, results_dir / "fig_e3b_fig8.png")
+    return fig

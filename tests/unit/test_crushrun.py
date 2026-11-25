@@ -122,3 +122,23 @@ def test_makefile_e2_runs_three_experiments_and_plots():
     for exp in ("e2a", "e2b", "e2c"):
         assert f"run {exp} --params p/{exp}.yaml --out r/{exp}" in dry.stdout
         assert f"plot {exp} --results r/{exp}" in dry.stdout
+
+
+def test_makefile_harness_target_builds_in_pinned_image():
+    dry = subprocess.run(["make", "-n", "harness"], cwd=REPO, capture_output=True, text=True)
+    assert dry.returncode == 0, dry.stderr
+    assert "uv run python -m crushrepro harness" in dry.stdout
+
+
+def test_makefile_e3_and_reproduce_targets():
+    dry = subprocess.run(["make", "-n", "e3", "PARAMS_DIR=p", "RESULTS_DIR=r"], cwd=REPO, capture_output=True,
+                         text=True)
+    assert dry.returncode == 0, dry.stderr
+    assert dry.stdout.index("crushrepro harness") < dry.stdout.index("run e3a --params p/e3a.yaml --out r/e3a")
+    assert "run e3b --params p/e3b.yaml --out r/e3b" in dry.stdout and "plot e3b --results r/e3b" in dry.stdout
+    dry = subprocess.run(["make", "-n", "reproduce", "PARAMS_DIR=p", "RESULTS_DIR=r"], cwd=REPO,
+                         capture_output=True, text=True)
+    assert dry.returncode == 0, dry.stderr
+    order = [dry.stdout.index(s) for s in ("uv sync --frozen", "run e1 ", "run e2a ", "run e2c ", "run e3a ",
+                                           "run e3b ")]
+    assert order == sorted(order)

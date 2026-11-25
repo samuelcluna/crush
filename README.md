@@ -85,6 +85,38 @@ Teste rápido com parâmetros reduzidos:
 make e2 PARAMS_DIR=params/smoke RESULTS_DIR=/tmp/crush-smoke
 ```
 
+## E3: tempo de mapeamento (Seção 4.3 do artigo)
+
+```
+make e3
+```
+
+O alvo compila o harness (`make harness`) e roda o E3a e o E3b. Os tempos não vêm do `crushtool`, e sim de um programa em C, `harness/crush_bench.c`, compilado com o gcc da própria imagem pinada sobre o CRUSH do Ceph v19.2.7 vendorizado em `third_party/ceph-crush/` (commit `9ec952b9`, licença LGPL-2.1; `scripts/vendor_ceph_crush.sh` refaz a cópia e confere o commit da tag).
+
+O mapa medido é o mesmo que o `crushtool` compila: gerador, `crushtool -c`, `crushtool --dump` e conversão para a entrada do harness. Antes de medir, o modo `map` do harness precisa reproduzir exatamente o `crushtool --test --show-mappings` de cada mapa nos primeiros 1000 x; se algum divergir, o E3 para.
+
+### Como o tempo é medido
+
+O tempo é medido dentro do harness. O workspace do CRUSH é inicializado uma vez, e só o laço de chamadas é cronometrado, com `clock_gettime(CLOCK_MONOTONIC)`. O início do processo, a leitura do mapa e a subida do container ficam fora da medição, então o overhead de inicialização não entra nos números. Cada ponto tem 1 repetição de aquecimento, descartada, e 10 repetições de 10⁶ chamadas. O CSV traz a média e o desvio padrão (ddof = 1) do tempo por chamada. As medições rodam em sequência, um container por vez, para uma não interferir na outra.
+
+### E3a: tempo por tamanho de cluster (Fig. 7)
+
+Hierarquias de buckets com 8 itens, com folhas uniform e 64, 512, 4096 e 32768 devices; 3 réplicas e regra `chooseleaf` por folha. As séries são CRUSH tree, list, straw e straw2, mais as emulações de RUSH_P (root list) e RUSH_T (em dois níveis, por causa do limite de 64 itens do tree). O harness mede `crush_do_rule`. Saídas em `results/e3a/`: `e3a.csv`, `e3a_reps.csv` (cada repetição, com o aquecimento), `meta.json` (com a versão do gcc, as flags e o sha256 do binário) e `fig_e3a_fig7.png`.
+
+### E3b: tempo de c(r, x) por tamanho de bucket (Fig. 8)
+
+Um único bucket com 4 a 40 itens, de cada tipo (uniform, tree, list, straw e straw2), com 1 réplica. O harness mede `crush_bucket_choose`, que é o c(r, x) da implementação atual; a interpretação da regra fica de fora. Saídas em `results/e3b/`: `e3b.csv`, `e3b_reps.csv`, `meta.json` e `fig_e3b_fig8.png`.
+
+Os tempos dependem da máquina. A comparação com o artigo é de forma das curvas, não de valores absolutos. Num Intel i7-9750H com 12 CPUs, o `make e3` completo levou cerca de 52 min; só a série RUSH_P com 32768 devices respondeu por cerca de 34 min (cerca de 184 µs por mapeamento).
+
+## Reprodução de E1 a E3
+
+```
+make reproduce
+```
+
+Num clone novo, com os pré-requisitos instalados, esse comando faz o `make setup` e roda `make e1`, `make e2` e `make e3`, sem passo manual. Ele sobrescreve `results/`. Os CSVs de E1 e E2 saem idênticos aos versionados; os tempos do E3 variam de máquina para máquina. Para um teste rápido: `make reproduce PARAMS_DIR=params/smoke RESULTS_DIR=/tmp/crush-smoke`.
+
 ## Testes
 
 ```

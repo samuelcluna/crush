@@ -1,0 +1,11 @@
+# E3a reduzido para os testes de integração.
+experiment: e3a
+n_entries: 10000
+replicas: 3
+x_min: 0
+series: [crush-tree, crush-list, crush-straw, crush-straw2, rush_t, rush_p]
+depths: [2, 3]
+rush_t_shapes: {2: [2, 4], 3: [8, 8]}
+warmup: 1
+reps: 2
+equivalence_n: 200

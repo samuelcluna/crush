@@ -1,0 +1,10 @@
+# E3b: tempo de c(r, x) por tamanho de bucket (FR-7, QP3, Fig. 8). Desenho de S-12.
+experiment: e3b
+n_entries: 1000000         # N chamadas de crush_bucket_choose por repetição (S-12)
+replicas: 1                # D-13
+x_min: 0
+algs: [uniform, tree, list, straw, straw2]
+sizes: [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]   # eixo da Fig. 8
+warmup: 1
+reps: 10
+equivalence_n: 1000

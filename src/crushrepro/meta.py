@@ -22,9 +22,14 @@ REQUIRED_FIELDS: tuple[str, ...] = (
 HARDWARE_FIELDS: tuple[str, ...] = ("cpu_model", "cpu_count", "ram_gb", "os", "kernel", "docker_version")
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True,
+def _git(*args: str, repo: Path = REPO_ROOT) -> str:
+    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
                           check=True).stdout.strip()
+
+
+def git_dirty(repo: Path = REPO_ROOT) -> bool:
+    """Árvore com alteração em relação ao commit, desconsiderando ``results/`` (saídas; S-56)."""
+    return bool(_git("status", "--porcelain", "--", ".", ":(exclude)results", repo=repo))
 
 
 def _docker_version() -> str:
@@ -74,7 +79,7 @@ def build_meta(experiment: str, params: dict, params_path: Path, tunables: dict,
         "experiment": experiment,
         "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain")),
+        "git_dirty": git_dirty(),
         "ceph_image": CEPH_IMAGE,
         "ceph_version": ceph_version if ceph_version is not None else crushrun.ceph_version(),
         "tunables": tunables,

@@ -36,3 +36,17 @@ def test_readme_has_e2_section():
         assert output in e2, output
     for detail in ("RUSH_T", "dois níveis", "60", "uniform", "straw_calc_version", "20061111"):
         assert detail in e2, detail
+
+
+def test_readme_describes_overhead_method():
+    e3 = _section(README.read_text(), "E3")
+    assert "make e3" in e3 and "make harness" in e3
+    for phrase in ("dentro do harness", "container", "processo", "CLOCK_MONOTONIC", "aquecimento"):
+        assert phrase in e3, phrase
+    for output in ("e3a.csv", "e3a_reps.csv", "e3b.csv", "fig_e3a_fig7.png", "fig_e3b_fig8.png"):
+        assert output in e3, output
+
+
+def test_readme_has_single_reproduce_command():
+    text = README.read_text()
+    assert "make reproduce" in _section(text, "Reprodução")

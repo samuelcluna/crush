@@ -1,0 +1,819 @@
+{
+ "buckets": [
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -1,
+   "items": [
+    {
+     "id": 0,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 1,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 2,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 3,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 4,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 5,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 6,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 7,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf0-0",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -2,
+   "items": [
+    {
+     "id": 8,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 9,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 10,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 11,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 12,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 13,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 14,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 15,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf0-1",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -3,
+   "items": [
+    {
+     "id": 16,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 17,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 18,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 19,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 20,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 21,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 22,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 23,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf0-2",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -4,
+   "items": [
+    {
+     "id": 24,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 25,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 26,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 27,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 28,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 29,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 30,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 31,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf0-3",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "tree",
+   "hash": "rjenkins1",
+   "id": -5,
+   "items": [
+    {
+     "id": -1,
+     "pos": 0,
+     "weight": 524288
+    },
+    {
+     "id": -2,
+     "pos": 1,
+     "weight": 524288
+    },
+    {
+     "id": -3,
+     "pos": 2,
+     "weight": 524288
+    },
+    {
+     "id": -4,
+     "pos": 3,
+     "weight": 524288
+    }
+   ],
+   "name": "subtree0",
+   "type_id": 2,
+   "type_name": "subtree",
+   "weight": 2097152
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -6,
+   "items": [
+    {
+     "id": 32,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 33,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 34,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 35,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 36,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 37,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 38,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 39,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf1-0",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -7,
+   "items": [
+    {
+     "id": 40,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 41,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 42,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 43,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 44,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 45,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 46,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 47,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf1-1",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -8,
+   "items": [
+    {
+     "id": 48,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 49,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 50,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 51,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 52,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 53,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 54,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 55,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf1-2",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "uniform",
+   "hash": "rjenkins1",
+   "id": -9,
+   "items": [
+    {
+     "id": 56,
+     "pos": 0,
+     "weight": 65536
+    },
+    {
+     "id": 57,
+     "pos": 1,
+     "weight": 65536
+    },
+    {
+     "id": 58,
+     "pos": 2,
+     "weight": 65536
+    },
+    {
+     "id": 59,
+     "pos": 3,
+     "weight": 65536
+    },
+    {
+     "id": 60,
+     "pos": 4,
+     "weight": 65536
+    },
+    {
+     "id": 61,
+     "pos": 5,
+     "weight": 65536
+    },
+    {
+     "id": 62,
+     "pos": 6,
+     "weight": 65536
+    },
+    {
+     "id": 63,
+     "pos": 7,
+     "weight": 65536
+    }
+   ],
+   "name": "leaf1-3",
+   "type_id": 1,
+   "type_name": "leaf",
+   "weight": 524288
+  },
+  {
+   "alg": "tree",
+   "hash": "rjenkins1",
+   "id": -10,
+   "items": [
+    {
+     "id": -6,
+     "pos": 0,
+     "weight": 524288
+    },
+    {
+     "id": -7,
+     "pos": 1,
+     "weight": 524288
+    },
+    {
+     "id": -8,
+     "pos": 2,
+     "weight": 524288
+    },
+    {
+     "id": -9,
+     "pos": 3,
+     "weight": 524288
+    }
+   ],
+   "name": "subtree1",
+   "type_id": 2,
+   "type_name": "subtree",
+   "weight": 2097152
+  },
+  {
+   "alg": "tree",
+   "hash": "rjenkins1",
+   "id": -11,
+   "items": [
+    {
+     "id": -5,
+     "pos": 0,
+     "weight": 2097152
+    },
+    {
+     "id": -10,
+     "pos": 1,
+     "weight": 2097152
+    }
+   ],
+   "name": "root",
+   "type_id": 3,
+   "type_name": "root",
+   "weight": 4194304
+  }
+ ],
+ "choose_args": {},
+ "devices": [
+  {
+   "id": 0,
+   "name": "osd.0"
+  },
+  {
+   "id": 1,
+   "name": "osd.1"
+  },
+  {
+   "id": 2,
+   "name": "osd.2"
+  },
+  {
+   "id": 3,
+   "name": "osd.3"
+  },
+  {
+   "id": 4,
+   "name": "osd.4"
+  },
+  {
+   "id": 5,
+   "name": "osd.5"
+  },
+  {
+   "id": 6,
+   "name": "osd.6"
+  },
+  {
+   "id": 7,
+   "name": "osd.7"
+  },
+  {
+   "id": 8,
+   "name": "osd.8"
+  },
+  {
+   "id": 9,
+   "name": "osd.9"
+  },
+  {
+   "id": 10,
+   "name": "osd.10"
+  },
+  {
+   "id": 11,
+   "name": "osd.11"
+  },
+  {
+   "id": 12,
+   "name": "osd.12"
+  },
+  {
+   "id": 13,
+   "name": "osd.13"
+  },
+  {
+   "id": 14,
+   "name": "osd.14"
+  },
+  {
+   "id": 15,
+   "name": "osd.15"
+  },
+  {
+   "id": 16,
+   "name": "osd.16"
+  },
+  {
+   "id": 17,
+   "name": "osd.17"
+  },
+  {
+   "id": 18,
+   "name": "osd.18"
+  },
+  {
+   "id": 19,
+   "name": "osd.19"
+  },
+  {
+   "id": 20,
+   "name": "osd.20"
+  },
+  {
+   "id": 21,
+   "name": "osd.21"
+  },
+  {
+   "id": 22,
+   "name": "osd.22"
+  },
+  {
+   "id": 23,
+   "name": "osd.23"
+  },
+  {
+   "id": 24,
+   "name": "osd.24"
+  },
+  {
+   "id": 25,
+   "name": "osd.25"
+  },
+  {
+   "id": 26,
+   "name": "osd.26"
+  },
+  {
+   "id": 27,
+   "name": "osd.27"
+  },
+  {
+   "id": 28,
+   "name": "osd.28"
+  },
+  {
+   "id": 29,
+   "name": "osd.29"
+  },
+  {
+   "id": 30,
+   "name": "osd.30"
+  },
+  {
+   "id": 31,
+   "name": "osd.31"
+  },
+  {
+   "id": 32,
+   "name": "osd.32"
+  },
+  {
+   "id": 33,
+   "name": "osd.33"
+  },
+  {
+   "id": 34,
+   "name": "osd.34"
+  },
+  {
+   "id": 35,
+   "name": "osd.35"
+  },
+  {
+   "id": 36,
+   "name": "osd.36"
+  },
+  {
+   "id": 37,
+   "name": "osd.37"
+  },
+  {
+   "id": 38,
+   "name": "osd.38"
+  },
+  {
+   "id": 39,
+   "name": "osd.39"
+  },
+  {
+   "id": 40,
+   "name": "osd.40"
+  },
+  {
+   "id": 41,
+   "name": "osd.41"
+  },
+  {
+   "id": 42,
+   "name": "osd.42"
+  },
+  {
+   "id": 43,
+   "name": "osd.43"
+  },
+  {
+   "id": 44,
+   "name": "osd.44"
+  },
+  {
+   "id": 45,
+   "name": "osd.45"
+  },
+  {
+   "id": 46,
+   "name": "osd.46"
+  },
+  {
+   "id": 47,
+   "name": "osd.47"
+  },
+  {
+   "id": 48,
+   "name": "osd.48"
+  },
+  {
+   "id": 49,
+   "name": "osd.49"
+  },
+  {
+   "id": 50,
+   "name": "osd.50"
+  },
+  {
+   "id": 51,
+   "name": "osd.51"
+  },
+  {
+   "id": 52,
+   "name": "osd.52"
+  },
+  {
+   "id": 53,
+   "name": "osd.53"
+  },
+  {
+   "id": 54,
+   "name": "osd.54"
+  },
+  {
+   "id": 55,
+   "name": "osd.55"
+  },
+  {
+   "id": 56,
+   "name": "osd.56"
+  },
+  {
+   "id": 57,
+   "name": "osd.57"
+  },
+  {
+   "id": 58,
+   "name": "osd.58"
+  },
+  {
+   "id": 59,
+   "name": "osd.59"
+  },
+  {
+   "id": 60,
+   "name": "osd.60"
+  },
+  {
+   "id": 61,
+   "name": "osd.61"
+  },
+  {
+   "id": 62,
+   "name": "osd.62"
+  },
+  {
+   "id": 63,
+   "name": "osd.63"
+  }
+ ],
+ "rules": [
+  {
+   "rule_id": 0,
+   "rule_name": "replicated_rule",
+   "steps": [
+    {
+     "item": -11,
+     "item_name": "root",
+     "op": "take"
+    },
+    {
+     "num": 0,
+     "op": "chooseleaf_firstn",
+     "type": "leaf"
+    },
+    {
+     "op": "emit"
+    }
+   ],
+   "type": 1
+  }
+ ],
+ "tunables": {
+  "allowed_bucket_algs": 54,
+  "choose_local_fallback_tries": 0,
+  "choose_local_tries": 0,
+  "choose_total_tries": 50,
+  "chooseleaf_descend_once": 1,
+  "chooseleaf_stable": 1,
+  "chooseleaf_vary_r": 1,
+  "has_msr_rules": 0,
+  "has_v2_rules": 0,
+  "has_v3_rules": 0,
+  "has_v4_buckets": 0,
+  "has_v5_rules": 0,
+  "legacy_tunables": 0,
+  "minimum_required_version": "jewel",
+  "msr_collision_tries": 100,
+  "msr_descents": 100,
+  "optimal_tunables": 1,
+  "profile": "jewel",
+  "require_feature_tunables": 1,
+  "require_feature_tunables2": 1,
+  "require_feature_tunables3": 1,
+  "require_feature_tunables5": 1,
+  "straw_calc_version": 1
+ },
+ "types": [
+  {
+   "name": "osd",
+   "type_id": 0
+  },
+  {
+   "name": "leaf",
+   "type_id": 1
+  },
+  {
+   "name": "subtree",
+   "type_id": 2
+  },
+  {
+   "name": "root",
+   "type_id": 3
+  }
+ ]
+}

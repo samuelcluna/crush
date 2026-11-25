@@ -29,6 +29,8 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# permite arquivos de teste com o mesmo nome em tests/unit e tests/integration (nomes da spec)
+addopts = "--import-mode=importlib"
 markers = [
     "docker: precisa do Docker e da imagem pinada do Ceph",
     "infra: precisa de terraform e ansible (não acessa a nuvem)",
