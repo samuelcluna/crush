@@ -25,3 +25,14 @@ def test_readme_has_prerequisites_and_e1_section():
     assert "make setup" in text
     for output in ("e1_summary.csv", "e1_by_weight.csv", "meta.json", ".png"):
         assert output in e1, output
+
+
+def test_readme_has_e2_section():
+    text = README.read_text()
+    e2 = _section(text, "E2")
+    assert "make e2" in e2
+    for output in ("e2a.csv", "e2b.csv", "e2c.csv", "e2c_diff.csv", "fig_e2a_fig5.png", "fig_e2b_fig6.png",
+                   "fig_e2c.png", "movement factor"):
+        assert output in e2, output
+    for detail in ("RUSH_T", "dois níveis", "60", "uniform", "straw_calc_version", "20061111"):
+        assert detail in e2, detail

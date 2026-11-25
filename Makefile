@@ -5,7 +5,7 @@ PARAMS_DIR ?= params
 RESULTS_DIR ?= results
 CRUSHREPRO := uv run python -m crushrepro
 
-.PHONY: setup test test-docker e1
+.PHONY: setup test test-docker e1 e2 e2a e2b e2c
 
 setup:
 	uv sync --frozen
@@ -21,3 +21,9 @@ test-docker:
 e1:
 	$(CRUSHREPRO) run e1 --params $(PARAMS_DIR)/e1.yaml --out $(RESULTS_DIR)/e1
 	$(CRUSHREPRO) plot e1 --results $(RESULTS_DIR)/e1
+
+e2: e2a e2b e2c
+
+e2a e2b e2c:
+	$(CRUSHREPRO) run $@ --params $(PARAMS_DIR)/$@.yaml --out $(RESULTS_DIR)/$@
+	$(CRUSHREPRO) plot $@ --results $(RESULTS_DIR)/$@

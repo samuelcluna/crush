@@ -114,3 +114,11 @@ def test_makefile_test_targets():
         dry = subprocess.run(["make", "-n", target], cwd=REPO, capture_output=True, text=True)
         assert dry.returncode == 0, dry.stderr
         assert expected in dry.stdout
+
+
+def test_makefile_e2_runs_three_experiments_and_plots():
+    dry = subprocess.run(["make", "-n", "e2", "PARAMS_DIR=p", "RESULTS_DIR=r"], cwd=REPO, capture_output=True, text=True)
+    assert dry.returncode == 0, dry.stderr
+    for exp in ("e2a", "e2b", "e2c"):
+        assert f"run {exp} --params p/{exp}.yaml --out r/{exp}" in dry.stdout
+        assert f"plot {exp} --results r/{exp}" in dry.stdout

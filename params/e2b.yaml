@@ -1,0 +1,8 @@
+# E2b: movimentação num bucket isolado (FR-4, QP2, Fig. 6). Desenho de S-9, S-23, S-41 e S-47.
+experiment: e2b
+n_entries: 100000          # S-5
+replicas: 3                # D-13
+x_min: 0
+sizes: [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64]   # eixo X da Fig. 6
+series: [uniform-add, uniform-remove, tree-add, tree-remove, list_head-add, list_head-remove,
+         list_tail-remove, straw-add, straw-remove, straw2-add, straw2-remove]

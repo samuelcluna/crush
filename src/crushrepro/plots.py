@@ -47,20 +47,23 @@ def _figure_spec() -> dict:
     return load_common()["figure"]
 
 
-def _new_figure(ncols: int = 1, **kwargs):
+def _new_figure(ncols: int = 1, width_in: float | None = None, **kwargs):
     spec = _figure_spec()
     with plt.rc_context(STYLE):
-        fig, axes = plt.subplots(1, ncols, figsize=(spec["width_in"], spec["height_in"]),
+        fig, axes = plt.subplots(1, ncols, figsize=(width_in or spec["width_in"], spec["height_in"]),
                                  layout="constrained", **kwargs)
     return fig, axes
 
 
-def save_png(fig, path: Path) -> None:
-    """Fixa o tamanho de ``params/common.yaml`` e grava PNG com dpi = 300."""
+def save_png(fig, path: Path, width_in: float | None = None) -> None:
+    """Fixa o tamanho de ``params/common.yaml`` e grava PNG com dpi = 300.
+
+    ``width_in`` troca só a largura (o painel duplo do E2c usa ``wide_width_in``, 7,0 in).
+    """
     spec = _figure_spec()
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.set_size_inches(spec["width_in"], spec["height_in"])
+    fig.set_size_inches(width_in or spec["width_in"], spec["height_in"])
     with plt.rc_context(STYLE):
         fig.savefig(path, dpi=spec["dpi"], format="png")
 
@@ -161,3 +164,118 @@ def plot_e1(results_dir: Path) -> list[Path]:
     plt.close(plot_e1_summary(results_dir / "e1_summary.csv", out))
     written.append(out)
     return written
+
+
+
+# Paleta categórica de referência (modo claro), slots 1 a 6 na ordem fixa.
+CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
+OP_STYLE = {"add": "-", "remove": "--"}
+OP_LABEL = {"add": "adição", "remove": "remoção"}
+E2A_LABELS = {
+    "crush-tree": "CRUSH tree", "crush-list": "CRUSH list", "crush-straw": "CRUSH straw",
+    "crush-straw2": "CRUSH straw2", "rush_t": "RUSH_T (emulação, dois níveis)", "rush_p": "RUSH_P (emulação)",
+}
+E2A_TICKS = [10, 30, 90, 270, 810, 2430, 7290]
+
+
+def plot_e2a(results_dir: Path):
+    """Fig. 5: movement factor × devices adicionados ou removidos; X log com os ticks da Fig. 5, Y linear."""
+    from matplotlib.lines import Line2D
+
+    results_dir = Path(results_dir)
+    rows = _read_csv(results_dir / "e2a.csv")
+    series: dict[str, list[tuple[int, float]]] = {}
+    for r in rows:
+        series.setdefault(r["series"], []).append((int(r["k"]), float(r["movement_factor"])))
+    configs = [c for c in E2A_LABELS if any(s.startswith(c + "-") for s in series)]
+    with plt.rc_context(STYLE):
+        fig, ax = _new_figure()
+        for i, cfg in enumerate(configs):
+            for op in ("add", "remove"):
+                points = sorted(series.get(f"{cfg}-{op}", []))
+                if points:
+                    ks, mf = zip(*points)
+                    ax.plot(ks, mf, color=CATEGORICAL[i], linestyle=OP_STYLE[op], linewidth=0.9,
+                            marker="o", markersize=2)
+        ax.set_xscale("log")
+        ax.set_xticks(E2A_TICKS, labels=[str(k) for k in E2A_TICKS])
+        ax.minorticks_off()
+        ax.set_xlabel("devices adicionados ou removidos")
+        ax.set_ylabel("movement factor")
+        ax.set_ylim(bottom=0)
+        color_handles = [Line2D([], [], color=CATEGORICAL[i], linewidth=0.9, label=E2A_LABELS[c])
+                         for i, c in enumerate(configs)]
+        op_handles = [Line2D([], [], color=INK_SECONDARY, linestyle=OP_STYLE[op], linewidth=0.8,
+                             label=OP_LABEL[op]) for op in ("add", "remove")]
+        ax.legend(handles=color_handles + op_handles, loc="upper right", ncols=2, fontsize=4.5,
+                  handlelength=2.2, columnspacing=1.0)
+        save_png(fig, results_dir / "fig_e2a_fig5.png")
+    return fig
+
+
+
+# Fig. 6: uma cor por família de série, tipo de linha por operação.
+E2B_FAMILIES = {"uniform": "uniform", "tree": "tree", "list_head": "list head", "list_tail": "list tail",
+                "straw": "straw", "straw2": "straw2"}
+
+
+def plot_e2b(results_dir: Path):
+    """Fig. 6: movement factor × tamanho original do bucket (4 a 64), Y em escala log."""
+    from matplotlib.lines import Line2D
+
+    results_dir = Path(results_dir)
+    series: dict[str, list[tuple[int, float]]] = {}
+    for r in _read_csv(results_dir / "e2b.csv"):
+        series.setdefault(r["series"], []).append((int(r["bucket_size"]), float(r["movement_factor"])))
+    with plt.rc_context(STYLE):
+        fig, ax = _new_figure()
+        for i, family in enumerate(E2B_FAMILIES):
+            for op in ("add", "remove"):
+                points = sorted(series.get(f"{family}-{op}", []))
+                if points:
+                    sizes, mf = zip(*points)
+                    ax.plot(sizes, mf, color=CATEGORICAL[i], linestyle=OP_STYLE[op], linewidth=0.9,
+                            marker="o", markersize=1.8)
+        ax.set_yscale("log")
+        ax.set_xlim(2, 66)
+        ax.set_xticks(range(4, 65, 8))
+        ax.set_xlabel("tamanho original do bucket")
+        ax.set_ylabel("movement factor")
+        handles = [Line2D([], [], color=CATEGORICAL[i], linewidth=0.9, label=label)
+                   for i, label in enumerate(E2B_FAMILIES.values())]
+        handles += [Line2D([], [], color=INK_SECONDARY, linestyle=OP_STYLE[op], linewidth=0.8, label=OP_LABEL[op])
+                    for op in ("add", "remove")]
+        ax.legend(handles=handles, loc="upper left", ncols=4, fontsize=4.5, handlelength=2.2, columnspacing=1.0)
+        save_png(fig, results_dir / "fig_e2b_fig6.png")
+    return fig
+
+
+
+E2C_LABELS = {"straw_v0": "straw (v0)", "straw_v1": "straw (v1)", "straw2": "straw2"}
+E2C_SCENARIOS = {"flat": "bucket plano de 16 itens", "hier": "hierarquia da Fig. 5"}
+
+
+def plot_e2c(results_dir: Path):
+    """Dois painéis (plano e hierarquia): movement factor × fator de peso do osd.0, por série."""
+    results_dir = Path(results_dir)
+    data: dict[tuple[str, str], list[tuple[float, float]]] = {}
+    for r in _read_csv(results_dir / "e2c.csv"):
+        data.setdefault((r["scenario"], r["series"]), []).append((float(r["factor"]), float(r["movement_factor"])))
+    wide = _figure_spec()["wide_width_in"]
+    with plt.rc_context(STYLE):
+        fig, axes = _new_figure(ncols=2, width_in=wide, sharey=False)
+        for ax, (scenario, title) in zip(axes, E2C_SCENARIOS.items()):
+            for i, (series, label) in enumerate(E2C_LABELS.items()):
+                points = sorted(data.get((scenario, series), []))
+                if points:
+                    factors, mf = zip(*points)
+                    ax.plot(factors, mf, color=CATEGORICAL[i], linewidth=0.9, marker="o", markersize=2.5, label=label)
+            ax.axhline(1.0, color=INK_SECONDARY, linewidth=0.6, linestyle=":")
+            ax.set_xticks([0.5, 1.5, 2.0], labels=["×0,5", "×1,5", "×2,0"])
+            ax.set_xlabel("novo peso do osd.0 (peso original 1,0)")
+            ax.set_ylabel("movement factor")
+            ax.set_ylim(bottom=0)
+            ax.set_title(title)
+        axes[0].legend(loc="lower left")
+        save_png(fig, results_dir / "fig_e2c.png", width_in=wide)
+    return fig

@@ -1,0 +1,9 @@
+# E2c reduzido para os testes de integração.
+experiment: e2c
+n_entries: 2000
+replicas: 3
+x_min: 0
+series: [straw_v0, straw_v1, straw2]
+scenarios: [flat]
+factors: [0.5, 1.5]
+device: 0

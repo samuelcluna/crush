@@ -55,6 +55,36 @@ Para um teste rápido, com N = 1000 e dois cenários, use os parâmetros reduzid
 make e1 PARAMS_DIR=params/smoke RESULTS_DIR=/tmp/crush-smoke
 ```
 
+## E2: movimentação de dados (Seção 4.2 do artigo)
+
+```
+make e2
+```
+
+O alvo roda o E2a, o E2b e o E2c (também disponíveis em separado, como `make e2a`). Os três medem quantas réplicas mudam de OSD quando o cluster muda, com 3 réplicas e N = 100000 entradas. A métrica principal é o movement factor: a fração de réplicas movidas dividida pelo mínimo teórico Δw / W, com W do maior dos dois sistemas. O valor 1 é o ótimo, como nas Figs. 5 e 6 do artigo. Cada CSV também traz a fração de entradas remapeadas e o fator calculado pela distância de variação total (`movement_factor_tv`).
+
+### E2a: hierarquia de 7290 devices (Fig. 5)
+
+A base é a hierarquia do artigo: 9 rows × 9 cabinets × 9 shelves × 10 devices, com 7290 devices e todos os buckets do tipo testado (tree, list, straw ou straw2). A regra é `chooseleaf` por shelf. O E2a adiciona ou remove 10, 30, 90, 270, 810, 2430 e 7290 devices, em shelves inteiras. As shelves novas entram em rodízio entre os cabinets. As removidas são sorteadas com o seed 20061111 (`params/common.yaml`), e o ponto 7290 da remoção sai do cluster dobrado. RUSH_P é emulado por uma root list com 729 shelves uniform. O RUSH_T é emulado em dois níveis (27 subárvores tree de 27 shelves), porque o Ceph 19.2.7 não monta bucket tree com mais de 64 itens. No gráfico, as duas emulações aparecem marcadas como emulação. Saídas em `results/e2a/`: `e2a.csv`, `meta.json` e `fig_e2a_fig5.png`.
+
+### E2b: bucket isolado (Fig. 6)
+
+É um único bucket com 4 a 64 itens de peso 1,0, que ganha ou perde um item. Há 11 séries: adição e remoção em uniform, tree, straw e straw2; adição e remoção na cabeça do list; remoção na cauda do list. A série `tree-add` vai só até 60 itens, porque com 64 a adição passaria do limite do tree. A adição em uniform é uma reconstrução do bucket, porque o Ceph 19.2.7 não faz adição incremental em uniform. Saídas em `results/e2b/`: `e2b.csv`, `meta.json` e `fig_e2b_fig6.png` (Y em escala log).
+
+### E2c: mudança de peso, straw contra straw2
+
+O peso do osd.0 passa de 1,0 para 0,5, 1,5 ou 2,0. Isso é feito num bucket de 16 itens (pesos 1,0 e 2,0 alternados) e na hierarquia da Fig. 5. As séries são straw com `straw_calc_version 0` (o cálculo original), straw com `straw_calc_version 1` e straw2. Saídas em `results/e2c/`: `e2c.csv`, `e2c_diff.csv` (straw2 contra cada straw, em valor absoluto e relativo), `meta.json` e `fig_e2c.png` (dois painéis, 7,0 polegadas de largura, para `figure*`).
+
+### Execução
+
+Os CSVs do E2 são determinísticos, como os do E1. O E2a completo levou cerca de 3 min numa máquina de 12 CPUs, com até 4 containers em paralelo.
+
+Teste rápido com parâmetros reduzidos:
+
+```
+make e2 PARAMS_DIR=params/smoke RESULTS_DIR=/tmp/crush-smoke
+```
+
 ## Testes
 
 ```

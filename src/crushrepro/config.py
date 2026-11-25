@@ -17,6 +17,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 COMMON_KEYS: tuple[str, ...] = ("experiment", "n_entries", "replicas", "x_min")
 REQUIRED_KEYS: dict[str, tuple[str, ...]] = {
     "e1": COMMON_KEYS + ("scenarios", "weights_profiles", "alpha"),
+    "e2a": COMMON_KEYS + ("configs", "ops", "points"),
+    "e2b": COMMON_KEYS + ("sizes", "series"),
+    "e2c": COMMON_KEYS + ("series", "scenarios", "factors", "device"),
 }
 
 

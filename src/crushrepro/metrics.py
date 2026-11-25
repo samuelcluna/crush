@@ -92,3 +92,53 @@ def by_weight(observed: np.ndarray, weights: np.ndarray, n_entries: int, replica
         uw = u[weights == w]
         groups.append(WeightGroup(float(w), int(uw.size), float(uw.mean()), float(uw.min()), float(uw.max())))
     return groups
+
+
+@dataclass(frozen=True)
+class Movement:
+    moved_replicas: int
+    frac_moved: float
+    remapped_entries: int
+    frac_remapped: float
+
+
+def movement(before: Mapping[int, tuple[int, ...]], after: Mapping[int, tuple[int, ...]],
+             replicas: int) -> Movement:
+    """Réplicas movidas = Σₓ |set(antes_x) − set(depois_x)| (D-10); remapeadas = x com conjunto diferente.
+
+    Mudança só de ordem não conta. Réplica que falta depois conta como movida.
+    """
+    if before.keys() != after.keys():
+        raise ValueError("os dois mapeamentos precisam ter os mesmos x")
+    moved = remapped = 0
+    for x, osds in before.items():
+        old, new = set(osds), set(after[x])
+        moved += len(old - new)
+        remapped += old != new
+    n = len(before)
+    return Movement(moved, moved / (n * replicas), remapped, remapped / n)
+
+
+def _delta_and_totals(w_before: Mapping[int, float], w_after: Mapping[int, float]) -> tuple[float, float, float]:
+    devices = set(w_before) | set(w_after)
+    delta = sum(abs(w_after.get(d, 0.0) - w_before.get(d, 0.0)) for d in devices)
+    return delta, sum(w_before.values()), sum(w_after.values())
+
+
+def m_optimal(w_before: Mapping[int, float], w_after: Mapping[int, float]) -> float:
+    """Δw / max(W, W') (Seção 4.2; S-7)."""
+    delta, total_before, total_after = _delta_and_totals(w_before, w_after)
+    return delta / max(total_before, total_after)
+
+
+def tv_optimal(w_before: Mapping[int, float], w_after: Mapping[int, float]) -> float:
+    """½ · Σᵢ |wᵢ/W − w'ᵢ/W'|: o mínimo de réplicas que precisam mudar (S-7)."""
+    _, total_before, total_after = _delta_and_totals(w_before, w_after)
+    devices = set(w_before) | set(w_after)
+    return 0.5 * sum(abs(w_before.get(d, 0.0) / total_before - w_after.get(d, 0.0) / total_after)
+                     for d in devices)
+
+
+def movement_factor(mv: Movement, optimal: float) -> float:
+    """frac_moved / ótimo; vale 1 quando a movimentação é a mínima."""
+    return mv.frac_moved / optimal

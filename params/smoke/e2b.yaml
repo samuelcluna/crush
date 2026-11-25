@@ -1,0 +1,8 @@
+# E2b reduzido para os testes de integração.
+experiment: e2b
+n_entries: 2000
+replicas: 3
+x_min: 0
+sizes: [4, 8]
+series: [uniform-add, uniform-remove, tree-add, tree-remove, list_head-add, list_head-remove,
+         list_tail-remove, straw-add, straw-remove, straw2-add, straw2-remove]

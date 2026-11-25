@@ -1,24 +1,22 @@
 """E1: distribuição dos dados por OSD e teste χ² (FR-2, QP1, Seção 4.1)."""
 
-import csv
-import io
-import json
-import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from crushrepro import crushrun, mapgen, mappings, meta, metrics
+from crushrepro import mapgen, mappings, meta, metrics
 from crushrepro.config import load_params
+from crushrepro.output import csv_text, dump_tunables, merge_tunables, write_all
+
+__all__ = ["Scenario", "expand_scenarios", "merge_tunables", "run"]
 
 PROFILE_SHORT = {"homogeneous": "hom", "heterogeneous": "het"}
 SCENARIO_COLUMNS = ["scenario_id", "osd_id", "weight", "observed", "expected"]
 SUMMARY_COLUMNS = ["scenario_id", "alg", "n_osds", "weights_profile", "n_entries", "replicas", "chi2", "df",
                    "p_value", "verdict", "var_ratio", "cv", "max_mean", "bad_mappings"]
 BY_WEIGHT_COLUMNS = ["scenario_id", "weight", "n_osds", "mean_u", "min_u", "max_u"]
-STRICT_TUNABLES = frozenset(name for name, _ in mapgen.JEWEL_TUNABLES) | {"profile"}
 
 
 @dataclass(frozen=True)
@@ -54,48 +52,6 @@ def expand_scenarios(params: dict) -> list[Scenario]:
     return scenarios
 
 
-def _csv_text(columns: list[str], rows: list[dict]) -> str:
-    buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    return buffer.getvalue()
-
-
-def _write_all(out_dir: Path, files: dict[str, str]) -> None:
-    """Grava tudo em .tmp e só renomeia no fim, para não deixar CSV parcial."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name, text in files.items():
-        (out_dir / f"{name}.tmp").write_text(text)
-    for name in files:
-        os.replace(out_dir / f"{name}.tmp", out_dir / name)
-
-
-def merge_tunables(per_scenario: dict[str, dict]) -> tuple[dict, dict]:
-    """Separa os campos de ``--dump`` iguais em todos os cenários dos que variam.
-
-    Os tunables da spec e o ``profile`` precisam ser iguais em todos. Os indicadores
-    derivados do conteúdo do mapa (por exemplo ``has_v4_buckets``, 1 só com straw2)
-    podem variar e voltam por cenário.
-    """
-    keys = sorted(set().union(*per_scenario.values()))
-    common, varying = {}, {}
-    for key in keys:
-        values = {sid: tunables.get(key) for sid, tunables in per_scenario.items()}
-        if len({json.dumps(v) for v in values.values()}) == 1:
-            common[key] = next(iter(values.values()))
-        elif key in STRICT_TUNABLES:
-            raise ValueError(f"tunable {key} diferente entre cenários: {values}")
-        else:
-            varying[key] = values
-    return common, varying
-
-
-def _dump_tunables(workdir: Path, name: str) -> dict:
-    dump = crushrun.run_tool("crushtool", ["-i", f"{name}.bin", "--dump"], workdir).stdout
-    return json.loads(dump)["tunables"]
-
-
 def run(params_path: Path, out_dir: Path, workdir: Path | None = None) -> None:
     params = load_params(params_path)
     scenarios = expand_scenarios(params)
@@ -108,14 +64,14 @@ def run(params_path: Path, out_dir: Path, workdir: Path | None = None) -> None:
         for s in scenarios:
             crush_map = mapgen.flat_map(s.alg, s.weights)
             result = mappings.compute_mappings(crush_map, r, n, workdir, x_min=x_min, name=s.scenario_id)
-            tunables_by_scenario[s.scenario_id] = _dump_tunables(workdir, s.scenario_id)
+            tunables_by_scenario[s.scenario_id] = dump_tunables(workdir, s.scenario_id)
 
             osd_ids = sorted(crush_map.devices)
             weights = np.array([crush_map.devices[i] for i in osd_ids])
             observed = metrics.counts_per_osd(result, osd_ids)
             expected = metrics.expected_counts(weights, n, r)
             stats = metrics.distribution_stats(observed, weights, n, r, alpha)
-            files[f"{s.scenario_id}.csv"] = _csv_text(SCENARIO_COLUMNS, [
+            files[f"{s.scenario_id}.csv"] = csv_text(SCENARIO_COLUMNS, [
                 {"scenario_id": s.scenario_id, "osd_id": i, "weight": float(w), "observed": int(o),
                  "expected": float(e)}
                 for i, w, o, e in zip(osd_ids, weights, observed, expected)
@@ -133,11 +89,11 @@ def run(params_path: Path, out_dir: Path, workdir: Path | None = None) -> None:
                 for g in metrics.by_weight(observed, weights, n, r)
             ]
     by_weight_rows.sort(key=lambda row: (row["scenario_id"], row["weight"]))
-    files["e1_summary.csv"] = _csv_text(SUMMARY_COLUMNS, summary)
-    files["e1_by_weight.csv"] = _csv_text(BY_WEIGHT_COLUMNS, by_weight_rows)
+    files["e1_summary.csv"] = csv_text(SUMMARY_COLUMNS, summary)
+    files["e1_by_weight.csv"] = csv_text(BY_WEIGHT_COLUMNS, by_weight_rows)
     out_dir = Path(out_dir)
     # write_meta valida os campos antes de gravar: com meta incompleto, nenhum CSV é escrito.
     tunables, varying = merge_tunables(tunables_by_scenario)
     extra = {"tunables_by_scenario": varying} if varying else {}
     meta.write_meta(out_dir / "meta.json", meta.build_meta("e1", params, params_path, tunables, extra))
-    _write_all(out_dir, files)
+    write_all(out_dir, files)

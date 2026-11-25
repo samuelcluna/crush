@@ -7,10 +7,10 @@
 import argparse
 from pathlib import Path
 
-from crushrepro import e1, plots
+from crushrepro import e1, e2a, e2b, e2c, plots
 
-RUNNERS = {"e1": e1.run}
-PLOTTERS = {"e1": plots.plot_e1}
+RUNNERS = {"e1": e1.run, "e2a": e2a.run, "e2b": e2b.run, "e2c": e2c.run}
+PLOTTERS = {"e1": plots.plot_e1, "e2a": plots.plot_e2a, "e2b": plots.plot_e2b, "e2c": plots.plot_e2c}
 
 
 def main(argv: list[str] | None = None) -> None:
