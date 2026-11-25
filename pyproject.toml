@@ -1,0 +1,35 @@
+[project]
+name = "crushrepro"
+version = "0.1.0"
+description = "Reprodução e evolução experimental do CRUSH (Weil et al., SC '06)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "matplotlib==3.11.2",
+    "pyyaml==6.0.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pillow==13.0.0",
+]
+infra = [
+    "ansible-core==2.21.6",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "docker: precisa do Docker e da imagem pinada do Ceph",
+    "infra: precisa de terraform e ansible (não acessa a nuvem)",
+]

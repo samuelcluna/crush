@@ -1,0 +1,27 @@
+"""T8: conteúdo do README (AC-12.3 parcial)."""
+
+import re
+
+from crushrepro import config
+
+README = config.REPO_ROOT / "README.md"
+
+
+def _section(text: str, heading_pattern: str) -> str:
+    match = re.search(rf"^##+ .*{heading_pattern}.*$", text, re.M | re.I)
+    assert match, f"seção {heading_pattern!r} ausente"
+    rest = text[match.end():]
+    nxt = re.search(r"^## ", rest, re.M)
+    return rest[: nxt.start()] if nxt else rest
+
+
+def test_readme_has_prerequisites_and_e1_section():
+    text = README.read_text()
+    prereq = _section(text, "Pré-requisitos")
+    for tool in ("Docker", "GNU Make", "git", "uv"):
+        assert tool in prereq, tool
+    e1 = _section(text, "E1")
+    assert "make e1" in e1
+    assert "make setup" in text
+    for output in ("e1_summary.csv", "e1_by_weight.csv", "meta.json", ".png"):
+        assert output in e1, output

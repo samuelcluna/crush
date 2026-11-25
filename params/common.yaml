@@ -1,0 +1,4 @@
+# Parâmetros comuns a todos os experimentos.
+ceph_image: "quay.io/ceph/ceph:v19.2.7-20261009@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e"
+seed: 20061111             # seed das remoções do E2a
+figure: {width_in: 3.4, height_in: 2.5, dpi: 300}   # S-10
