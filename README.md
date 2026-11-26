@@ -109,6 +109,58 @@ Um único bucket com 4 a 40 itens, de cada tipo (uniform, tree, list, straw e st
 
 Os tempos dependem da máquina. A comparação com o artigo é de forma das curvas, não de valores absolutos. Num Intel i7-9750H com 12 CPUs, o `make e3` completo levou cerca de 52 min; só a série RUSH_P com 32768 devices respondeu por cerca de 34 min (cerca de 184 µs por mapeamento).
 
+## E4: validação num cluster real (Magalu Cloud)
+
+O E4 confere se a fração de PGs remapeados prevista a partir do mapa do cluster bate com a observada, PG a PG, e mede o tempo e os bytes do rebalanceamento. O cluster tem 3 VMs (2 vCPU, 4 GB, Ubuntu 24.04) na região br-ne1, cada uma com 2 volumes NVMe de 20 GB. Ele roda Ceph 19.2.7 instalado com cephadm, com a mesma imagem dos experimentos locais. São 5 OSDs ativos e o osd.5 de reserva, com peso CRUSH 0. O pool `rbd` tem 128 PGs, 3 réplicas e 5 GiB de dados, com o balancer e o autoscaler desligados.
+
+A infraestrutura custa cerca de R$ 0,48 por hora enquanto estiver de pé (3 VMs BV2-4-20 e 6 volumes, preços de outubro de 2026). Destrua tudo ao fim de cada sessão.
+
+### Pré-requisitos
+
+Além dos pré-requisitos dos experimentos locais:
+
+- Terraform 1.11 ou mais novo no PATH;
+- OpenSSH, com um par de chaves SSH. A chave privada fica carregada no agente (`ssh-add ~/.ssh/id_ed25519`), e a pública vai para as VMs;
+- uma conta na Magalu Cloud com API key;
+- o Ansible vem do grupo `infra` do `uv.lock` (`uv sync --group infra`).
+
+### Variáveis de ambiente
+
+A API key nunca vai para arquivo nem para o git. Ela só entra pela variável `TF_VAR_api_key`, por exemplo a partir de um arquivo fora do repositório:
+
+```
+source ~/.config/crush/mgc.env              # exporta TF_VAR_api_key
+export TF_VAR_admin_cidr="<seu IP público>/32"   # único IP liberado para SSH
+export TF_VAR_ssh_public_key_path=~/.ssh/id_ed25519.pub
+```
+
+### Sessão de nuvem, na ordem
+
+```
+make infra-catalog                          # opcional: confere os nomes do catálogo (só data sources)
+make infra-up CONFIRM=yes                   # cria VMs, volumes e IPs; mostra os IPs no fim
+make inventory                              # infra/ansible/inventory.ini (não versionado)
+make ceph-install                           # cephadm, OSDs, pool rbd e 5 GiB de dados
+make e4 SESSION=<id>                        # 3 ciclos de adição, remoção e restauração (REPS=3)
+make e4-analyze SESSION=<id>                # results/e4/*.csv, meta.json e PNGs
+make infra-down CONFIRM=yes                 # destrói tudo
+make infra-check                            # falha se ainda houver recurso no estado do Terraform
+```
+
+`infra-up` e `infra-down` recusam rodar sem `CONFIRM=yes`. `infra-up` também recusa sem `TF_VAR_api_key`. Ao fim de cada sessão, destrua a infraestrutura com `make infra-down CONFIRM=yes`, rode `make infra-check` e confira no console da Magalu que não sobrou VM, volume nem IP público.
+
+### O que o E4 mede
+
+Cada ciclo faz três passos:
+
+- (a) adição: o peso CRUSH do osd.5 vai de 0 ao peso de um volume;
+- (b) remoção: o peso do osd.0 vai a 0;
+- (c) restauração, que não é medida.
+
+Antes de cada ação medida, o orquestrador confere `HEALTH_OK`, o balancer desligado e a ausência de upmap e pg_temp. Ele baixa o osdmap e prevê os up sets com o `osdmaptool` da imagem local, sem `--mark-up-in`. Depois roda o `ceph osd crush reweight` e consulta o cluster a cada 5 s até três condições valerem juntas: epoch novo, todos os PGs `active+clean` e up sets iguais aos do osdmap atual.
+
+Os dados brutos ficam em `results/e4/raw/<sessão>/<ação>-<rep>/`: osdmap, crushmap, `pgs_brief`, `osd df`, `ceph -s`, `osd tree`, a previsão, o `poll.csv` e o `action.json`. Esses arquivos são versionados.
+
 ## Reprodução de E1 a E3
 
 ```

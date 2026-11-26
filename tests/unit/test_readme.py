@@ -50,3 +50,14 @@ def test_readme_describes_overhead_method():
 def test_readme_has_single_reproduce_command():
     text = README.read_text()
     assert "make reproduce" in _section(text, "Reprodução")
+
+
+def test_readme_covers_e4_commands_env_vars_and_destroy_warning():
+    e4 = _section(README.read_text(), "E4")
+    for needle in ("TF_VAR_api_key", "TF_VAR_admin_cidr", "TF_VAR_ssh_public_key_path", "Terraform", "ssh-add"):
+        assert needle in e4, needle
+    for target in ("make infra-catalog", "make infra-up CONFIRM=yes", "make inventory", "make ceph-install",
+                   "make e4 SESSION=", "make e4-analyze SESSION=", "make infra-down CONFIRM=yes", "make infra-check"):
+        assert target in e4, target
+    assert "ao fim de cada sessão" in e4 and "destru" in e4
+    assert "R$" in e4                      # estimativa de custo por hora (NFR-2)

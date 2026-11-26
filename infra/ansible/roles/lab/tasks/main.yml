@@ -1,0 +1,57 @@
+- name: Desliga o balancer antes de criar o pool (ele vem ativo em modo upmap)
+  ansible.builtin.command: "{{ ceph }} balancer off"
+  changed_when: true
+
+- name: Cria o pool replicado
+  ansible.builtin.command: "{{ ceph }} osd pool create {{ pool_name }} {{ pg_num }} {{ pg_num }} replicated"
+  changed_when: true
+
+- name: Pool com 3 réplicas
+  ansible.builtin.command: "{{ ceph }} osd pool set {{ pool_name }} size {{ pool_size }}"
+  changed_when: true
+
+- name: Pool com min_size 2
+  ansible.builtin.command: "{{ ceph }} osd pool set {{ pool_name }} min_size {{ pool_min_size }}"
+  changed_when: true
+
+- name: Autoscaler desligado no pool
+  ansible.builtin.command: "{{ ceph }} osd pool set {{ pool_name }} pg_autoscale_mode off"
+  changed_when: true
+
+- name: Marca o pool para RBD
+  ansible.builtin.command: "{{ ceph }} osd pool application enable {{ pool_name }} rbd"
+  changed_when: true
+
+- name: Inicializa o pool RBD
+  ansible.builtin.command: "{{ ceph_shell }} rbd pool init {{ pool_name }}"
+  changed_when: true
+
+- name: Cria a imagem de teste
+  ansible.builtin.command: "{{ ceph_shell }} rbd create {{ pool_name }}/{{ bench_image }} --size {{ bench_image_size }}"
+  changed_when: true
+
+- name: Grava 5 GiB na imagem
+  ansible.builtin.command: >-
+    {{ ceph_shell }} rbd bench --io-type write --io-size 4M --io-pattern seq --io-total 5G
+    {{ pool_name }}/{{ bench_image }}
+  changed_when: true
+
+- name: Lê o estado do balancer
+  ansible.builtin.command: "{{ ceph }} balancer status -f json"
+  register: balancer
+  changed_when: false
+
+- name: Confere que o balancer está desligado
+  ansible.builtin.assert:
+    that:
+      - not (balancer.stdout | from_json).active
+
+- name: Espera HEALTH_OK com todos os PGs active+clean
+  ansible.builtin.command: "{{ ceph }} -s -f json"
+  register: status
+  changed_when: false
+  retries: "{{ health_retries }}"
+  delay: "{{ health_delay }}"
+  until: >-
+    (status.stdout | from_json).health.status == 'HEALTH_OK'
+    and ((status.stdout | from_json).pgmap.pgs_by_state | rejectattr('state_name', 'equalto', 'active+clean') | list | length) == 0

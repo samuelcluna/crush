@@ -110,7 +110,8 @@ def test_makefile_setup_pins_same_image():
 
 def test_makefile_test_targets():
     for target, expected in [("test", 'uv run pytest -m "not docker and not infra"'),
-                             ("test-docker", "uv run pytest -m docker")]:
+                             ("test-docker", "uv run pytest -m docker"),
+                             ("test-infra", "uv run pytest -m infra")]:
         dry = subprocess.run(["make", "-n", target], cwd=REPO, capture_output=True, text=True)
         assert dry.returncode == 0, dry.stderr
         assert expected in dry.stdout

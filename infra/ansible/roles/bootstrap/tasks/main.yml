@@ -1,0 +1,14 @@
+- name: Bootstrap do cluster com cephadm, sem monitoring stack e sem dashboard (S-30)
+  ansible.builtin.command: >-
+    cephadm {{ cephadm_engine_flag }}--image {{ ceph_image }} bootstrap --mon-ip {{ private_ip }} --ssh-user {{ ansible_user }}
+    --skip-monitoring-stack --skip-dashboard
+  args:
+    creates: /etc/ceph/ceph.conf
+
+- name: Limita a memória dos OSDs a 1 GiB
+  ansible.builtin.command: "{{ ceph }} config set osd osd_memory_target {{ osd_memory_target }}"
+  changed_when: true
+
+- name: Desliga o autoscaler de PGs por padrão
+  ansible.builtin.command: "{{ ceph }} config set global osd_pool_default_pg_autoscale_mode off"
+  changed_when: true

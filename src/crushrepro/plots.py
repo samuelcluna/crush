@@ -336,3 +336,87 @@ def plot_e3b(results_dir: Path):
         ax.legend(loc="upper left")
         save_png(fig, results_dir / "fig_e3b_fig8.png")
     return fig
+
+
+
+E4_ACTION_LABELS = {"add": "adição", "remove": "remoção"}
+E4_XLABEL = "ação e repetição (adição do osd.5; remoção do osd.0)"
+
+
+def _e4_bars(ax, labels, series, colors, names=None):
+    width = 0.8 / len(series)
+    for i, values in enumerate(series):
+        xs = [x + (i - (len(series) - 1) / 2) * width for x in range(len(labels))]
+        ax.bar(xs, values, width=width * 0.92, color=colors[i], label=names[i] if names else None)
+    ax.set_xticks(range(len(labels)), labels=labels)
+    ax.set_axisbelow(True)
+    ax.grid(False, axis="x")
+
+
+def plot_e4(results_dir: Path) -> list:
+    """Fração de PGs remapeados (prevista e observada), tempo até active+clean e bytes movidos."""
+    results_dir = Path(results_dir)
+    rows = [r for r in _read_csv(results_dir / "e4_actions.csv") if r["action"] in E4_ACTION_LABELS]
+    labels = [f"{E4_ACTION_LABELS[r['action']]}\nr{r['rep']}" for r in rows]
+    figs = []
+    with plt.rc_context(STYLE):
+        fig, ax = _new_figure()
+        _e4_bars(ax, labels, [[float(r["frac_remapped_pred"]) for r in rows],
+                              [float(r["frac_remapped_obs"]) for r in rows]],
+                 [CATEGORICAL[0], CATEGORICAL[1]], ["prevista", "observada"])
+        ax.set_ylabel("fração de PGs remapeados")
+        ax.set_xlabel(E4_XLABEL)
+        ax.set_ylim(0, 1)
+        ax.legend(loc="upper right")
+        save_png(fig, results_dir / "fig_e4_fraction.png")
+        figs.append(fig)
+
+        fig, ax = _new_figure()
+        _e4_bars(ax, labels, [[float(r["time_to_clean_s"]) for r in rows]], [CATEGORICAL[0]])
+        ax.set_ylabel("tempo até active+clean (s)")
+        ax.set_xlabel(E4_XLABEL)
+        save_png(fig, results_dir / "fig_e4_time.png")
+        figs.append(fig)
+
+        fig, ax = _new_figure()
+        _e4_bars(ax, labels, [[int(r["bytes_moved"]) / 2**20 for r in rows]], [CATEGORICAL[0]])
+        ax.set_ylabel("dados movidos (MiB)")
+        ax.set_xlabel(E4_XLABEL)
+        save_png(fig, results_dir / "fig_e4_bytes.png")
+        figs.append(fig)
+    return figs
+
+
+def plot_e4c(results_dir: Path):
+    """E4(c): fração de PGs remapeados (prevista e observada) e tempo até active+clean, straw contra straw2.
+
+    Usa as linhas ``reweight-straw`` e ``reweight-straw2`` do e4_actions.csv; sem elas, não gera figura.
+    """
+    results_dir = Path(results_dir)
+    path = results_dir / "e4_actions.csv"
+    if not path.is_file():
+        return None
+    rows = [r for r in _read_csv(path) if r["action"] in ("reweight-straw", "reweight-straw2")]
+    if not rows:
+        return None
+    algs = ["straw", "straw2"]
+    by_alg = {alg: [r for r in rows if r["action"] == f"reweight-{alg}"] for alg in algs}
+
+    def mean(alg, column):
+        values = [float(r[column]) for r in by_alg[alg]]
+        return sum(values) / len(values) if values else 0.0
+
+    with plt.rc_context(STYLE):
+        fig, (frac_ax, time_ax) = _new_figure(ncols=2)
+        _e4_bars(frac_ax, algs, [[mean(a, "frac_remapped_pred") for a in algs],
+                                 [mean(a, "frac_remapped_obs") for a in algs]],
+                 [CATEGORICAL[0], CATEGORICAL[1]], ["prevista", "observada"])
+        frac_ax.set_ylabel("fração de PGs remapeados")
+        frac_ax.set_ylim(0, 1)
+        frac_ax.legend(loc="upper right")
+        _e4_bars(time_ax, algs, [[mean(a, "time_to_clean_s") for a in algs]], [CATEGORICAL[0]])
+        time_ax.set_ylabel("tempo até active+clean (s)")
+        for ax in (frac_ax, time_ax):
+            ax.set_xlabel("buckets host (reweight do osd.2)")
+        save_png(fig, results_dir / "fig_e4c.png")
+    return fig

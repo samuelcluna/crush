@@ -1,0 +1,16 @@
+# Instala o Ceph 19.2.7 com cephadm nos 3 nós do E4 (S-21). Rode com `make ceph-install`.
+- name: Prepara todos os nós (pacotes, discos e cephadm)
+  hosts: ceph
+  become: true
+  roles:
+    - common
+    - cephadm
+
+- name: Monta o cluster a partir do node1
+  hosts: admin
+  become: true
+  roles:
+    - bootstrap
+    - hosts
+    - osds
+    - lab

@@ -1,0 +1,30 @@
+- name: Lê a chave pública SSH do cephadm
+  ansible.builtin.slurp:
+    src: /etc/ceph/ceph.pub
+  register: ceph_pub
+
+- name: Autoriza a chave do cephadm nos outros nós
+  ansible.builtin.lineinfile:
+    path: "/home/{{ ansible_user }}/.ssh/authorized_keys"
+    line: "{{ ceph_pub.content | b64decode | trim }}"
+    create: true
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+  delegate_to: "{{ item }}"
+  loop: "{{ groups['ceph'] | difference(['node1']) }}"
+
+- name: Adiciona os outros nós ao cluster pelo IP privado
+  ansible.builtin.command: "{{ ceph }} orch host add {{ hostvars[item].ansible_facts.hostname }} {{ hostvars[item].private_ip }}"
+  loop: "{{ groups['ceph'] | difference(['node1']) }}"
+  changed_when: true
+
+- name: Três monitores
+  ansible.builtin.command: "{{ ceph }} orch apply mon --placement=3"
+  changed_when: true
+
+- name: Managers no node1 e no node2
+  ansible.builtin.command: >-
+    {{ ceph }} orch apply mgr
+    --placement="{{ hostvars['node1'].ansible_facts.hostname }} {{ hostvars['node2'].ansible_facts.hostname }}"
+  changed_when: true
