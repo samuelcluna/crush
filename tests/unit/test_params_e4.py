@@ -17,7 +17,7 @@ def _tf_default(name: str) -> str:
 def test_e4_params_record_confirmed_catalog_names():
     params = config.load_params(PARAMS)
     catalog = params["catalog"]
-    assert catalog == {"region": "br-ne1", "availability_zone": "br-ne1-a", "machine_type": "BV2-4-20",
+    assert catalog == {"region": "br-se1", "availability_zone": "br-se1-a", "machine_type": "BV2-4-20",
                        "image": "cloud-ubuntu-24.04 LTS", "volume_type": "cloud_nvme1k", "vpc_name": "vpc_default"}
     for key in ("region", "availability_zone", "machine_type", "image", "volume_type", "vpc_name"):
         assert catalog[key] == _tf_default(key), key

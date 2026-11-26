@@ -120,7 +120,7 @@ Os tempos dependem da máquina. A comparação com o artigo é de forma das curv
 
 ## E4: validação num cluster real (Magalu Cloud)
 
-O E4 confere se a fração de PGs remapeados prevista a partir do mapa do cluster bate com a observada, PG a PG, e mede o tempo e os bytes do rebalanceamento. O cluster tem 3 VMs (2 vCPU, 4 GB, Ubuntu 24.04) na região br-ne1, cada uma com 2 volumes NVMe de 20 GB. Ele roda Ceph 19.2.7 instalado com cephadm, com a mesma imagem dos experimentos locais. São 5 OSDs ativos e o osd.5 de reserva, com peso CRUSH 0. O pool `rbd` tem 128 PGs, 3 réplicas e 5 GiB de dados, com o balancer e o autoscaler desligados.
+O E4 confere se a fração de PGs remapeados prevista a partir do mapa do cluster bate com a observada, PG a PG, e mede o tempo e os bytes do rebalanceamento. O cluster tem 3 VMs (2 vCPU, 4 GB, Ubuntu 24.04) na região br-se1 (zona br-se1-a), cada uma com 2 volumes NVMe de 20 GB. Ele roda Ceph 19.2.7 instalado com cephadm, com a mesma imagem dos experimentos locais. São 5 OSDs ativos e o osd.5 de reserva, com peso CRUSH 0. O pool `rbd` tem 128 PGs, 3 réplicas e 5 GiB de dados, com o balancer e o autoscaler desligados.
 
 A infraestrutura custa cerca de R$ 0,48 por hora enquanto estiver de pé (3 VMs BV2-4-20 e 6 volumes, preços de outubro de 2026). Destrua tudo ao fim de cada sessão.
 

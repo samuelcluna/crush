@@ -19,7 +19,7 @@ variable "api_key" {
 
 variable "region" {
   type    = string
-  default = "br-ne1"
+  default = "br-se1"
 }
 
 provider "mgc" {
@@ -63,7 +63,7 @@ output "volume_types" {
   ]
 }
 
-# Grupo B, item 3: zonas da região (procure br-ne1-a)
+# Grupo B, item 3: zonas da região (procure br-se1-a; S-69)
 output "availability_zones" {
   value = data.mgc_availability_zones.all.regions
 }
@@ -85,6 +85,6 @@ output "default_security_group" {
 output "default_security_group_rules" {
   value = [for r in data.mgc_network_security_group.default.rules :
     { direction = r.direction, ethertype = r.ethertype, protocol = r.protocol, port_range_min = r.port_range_min,
-      port_range_max = r.port_range_max, remote_ip_prefix = r.remote_ip_prefix }
+    port_range_max = r.port_range_max, remote_ip_prefix = r.remote_ip_prefix }
   ]
 }

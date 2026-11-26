@@ -88,7 +88,7 @@ def test_e4_outputs_are_deterministic(tmp_path):
 def test_session_meta_records_cluster_versions(tmp_path):
     session = _session(tmp_path)
     m = analyze.write_session_meta(session, params={"experiment": "e4", "n_entries": 128, "replicas": 3,
-                                                    "x_min": 0, "catalog": {"region": "br-ne1",
+                                                    "x_min": 0, "catalog": {"region": "br-se1",
                                                                             "machine_type": "BV2-4-20",
                                                                             "volume_type": "cloud_nvme1k"}},
                                    params_path=Path(__file__), tunables={"profile": "jewel"},
@@ -98,7 +98,7 @@ def test_session_meta_records_cluster_versions(tmp_path):
     assert m["extra"]["versions_match_local_image"] is True
     assert (m["extra"]["pool_id"], m["extra"]["pg_num"]) == (2, 128)
     assert (m["extra"]["region"], m["extra"]["machine_type"], m["extra"]["volume_type"]) == (
-        "br-ne1", "BV2-4-20", "cloud_nvme1k")
+        "br-se1", "BV2-4-20", "cloud_nvme1k")
     assert (m["x_min"], m["x_max"], m["n_entries"]) == (0, 127, 128)
     assert json.loads((session / "meta.json").read_text()) == m
 

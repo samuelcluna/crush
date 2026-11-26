@@ -48,4 +48,4 @@ def test_catalog_has_only_data_sources_and_pinned_provider():
                "mgc_availability_zones", "mgc_network_vpcs", "mgc_network_security_groups",
                "mgc_network_security_group"):
         assert f'data "{ds}"' in text
-    assert "sensitive = true" in text and 'default = "br-ne1"' in text.replace("  ", " ")
+    assert "sensitive = true" in text and 'default = "br-se1"' in text.replace("  ", " ")

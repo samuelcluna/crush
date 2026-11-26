@@ -5,8 +5,9 @@ variable "api_key" {
 }
 
 variable "region" {
-  type    = string
-  default = "br-ne1"
+  description = "Região da Magalu Cloud (S-69)"
+  type        = string
+  default     = "br-se1"
 }
 
 variable "vpc_name" {
@@ -16,9 +17,9 @@ variable "vpc_name" {
 }
 
 variable "availability_zone" {
-  description = "Confirmado na T23 (grupo B)"
+  description = "Confirmado no catálogo da br-se1 (S-69)"
   type        = string
-  default     = "br-ne1-a"
+  default     = "br-se1-a"
 }
 
 variable "machine_type" {

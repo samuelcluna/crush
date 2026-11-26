@@ -147,3 +147,11 @@ def test_public_ips_vpc_from_vpcs_data_source_by_name():
     # nada do vpc_id do security group padrão, e nenhum id de conta no código
     assert "is_default" not in text and "mgc_network_security_groups\" \"all\"" not in text
     assert not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", text)
+
+
+def test_region_and_zone_defaults_are_br_se1():
+    """S-69: o E4 roda na br-se1, zona br-se1-a."""
+    variables = _blocks(_text(), "variable")
+    assert re.search(r'default\s*=\s*"br-se1"', variables[("region",)])
+    assert re.search(r'default\s*=\s*"br-se1-a"', variables[("availability_zone",)])
+    assert "br-ne1" not in _text()

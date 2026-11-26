@@ -54,7 +54,8 @@ def test_readme_has_single_reproduce_command():
 
 def test_readme_covers_e4_commands_env_vars_and_destroy_warning():
     e4 = _section(README.read_text(), "E4")
-    for needle in ("TF_VAR_api_key", "TF_VAR_admin_cidr", "TF_VAR_ssh_public_key_path", "Terraform", "ssh-add"):
+    for needle in ("TF_VAR_api_key", "TF_VAR_admin_cidr", "TF_VAR_ssh_public_key_path", "Terraform", "ssh-add",
+                   "br-se1"):
         assert needle in e4, needle
     for target in ("make infra-catalog", "make infra-up CONFIRM=yes", "make inventory", "make ceph-install",
                    "make e4 SESSION=", "make e4-analyze SESSION=", "make infra-down CONFIRM=yes", "make infra-check"):
