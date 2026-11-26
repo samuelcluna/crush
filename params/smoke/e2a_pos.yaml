@@ -1,0 +1,7 @@
+# Sub-experimento do E2a reduzido para os testes de integração.
+experiment: e2a_pos
+n_entries: 2000
+replicas: 3
+x_min: 0
+q1: {k: [10]}
+q2: {algs: [list], positions: [cab0-0, cab8-8], k: 10}

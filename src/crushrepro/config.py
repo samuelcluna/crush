@@ -20,6 +20,7 @@ REQUIRED_KEYS: dict[str, tuple[str, ...]] = {
     "e2a": COMMON_KEYS + ("configs", "ops", "points"),
     "e2b": COMMON_KEYS + ("sizes", "series"),
     "e2c": COMMON_KEYS + ("series", "scenarios", "factors", "device"),
+    "e2a_pos": COMMON_KEYS + ("q1", "q2"),
     "e3a": COMMON_KEYS + ("series", "depths", "rush_t_shapes", "warmup", "reps", "equivalence_n"),
     "e3b": COMMON_KEYS + ("algs", "sizes", "warmup", "reps", "equivalence_n"),
 }

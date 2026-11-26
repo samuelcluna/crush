@@ -71,6 +71,15 @@ A base é a hierarquia do artigo: 9 rows × 9 cabinets × 9 shelves × 10 device
 
 É um único bucket com 4 a 64 itens de peso 1,0, que ganha ou perde um item. Há 11 séries: adição e remoção em uniform, tree, straw e straw2; adição e remoção na cabeça do list; remoção na cauda do list. A série `tree-add` vai só até 60 itens, porque com 64 a adição passaria do limite do tree. A adição em uniform é uma reconstrução do bucket, porque o Ceph 19.2.7 não faz adição incremental em uniform. Saídas em `results/e2b/`: `e2b.csv`, `meta.json` e `fig_e2b_fig6.png` (Y em escala log).
 
+### Sub-experimento do E2a: sensibilidade à posição
+
+`make e2a-pos` (que também roda dentro do `make e2`) acrescenta pontos ao E2a sem mudar as séries dele. Os pontos servem para explicar duas diferenças em relação à Fig. 5:
+
+- no RUSH_P, a remoção das shelves mais antigas, na cauda da root list, com k = 10, 30 e 90 (no E2a, as shelves removidas são sorteadas);
+- na hierarquia com list e com tree, uma shelf nova num cabinet fixo, `cab0-0`, `cab4-4` ou `cab8-8`, com k = 10 (no E2a, o rodízio põe a primeira shelf em `cab0-0`).
+
+Saídas em `results/e2a_pos/`: `e2a_pos.csv`, com o mesmo esquema de movimentação mais `k`, `base_devices` e `position`, e `meta.json`.
+
 ### E2c: mudança de peso, straw contra straw2
 
 O peso do osd.0 passa de 1,0 para 0,5, 1,5 ou 2,0. Isso é feito num bucket de 16 itens (pesos 1,0 e 2,0 alternados) e na hierarquia da Fig. 5. As séries são straw com `straw_calc_version 0` (o cálculo original), straw com `straw_calc_version 1` e straw2. Saídas em `results/e2c/`: `e2c.csv`, `e2c_diff.csv` (straw2 contra cada straw, em valor absoluto e relativo), `meta.json` e `fig_e2c.png` (dois painéis, 7,0 polegadas de largura, para `figure*`).

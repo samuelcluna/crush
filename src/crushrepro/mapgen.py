@@ -364,9 +364,18 @@ def _shelf_parents(m: CrushMap) -> list[Bucket]:
 
 def add_shelves(m: CrushMap, n: int) -> CrushMap:
     """Adiciona ``n`` shelves novas, de pesos 1,0, em rodízio, no fim da lista do pai."""
+    return _add_shelves(m, n, None)
+
+
+def add_shelves_to(m: CrushMap, parent: str, n: int) -> CrushMap:
+    """Adiciona ``n`` shelves novas no fim de um pai fixo (sub-experimento de posição, S-67)."""
+    return _add_shelves(m, n, parent)
+
+
+def _add_shelves(m: CrushMap, n: int, parent: str | None) -> CrushMap:
     out = copy.deepcopy(m)
     idx = _Index(out)
-    parents = _shelf_parents(out)
+    parents = _shelf_parents(out) if parent is None else [idx.bucket(parent)]
     leaf_type = out.rule.type_name
     template = next(b for b in out.buckets if b.type_name == leaf_type)
     already = sum(b.name.startswith(ADDED_PREFIX) for b in out.buckets)

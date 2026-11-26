@@ -61,3 +61,9 @@ def test_readme_covers_e4_commands_env_vars_and_destroy_warning():
         assert target in e4, target
     assert "ao fim de cada sessão" in e4 and "destru" in e4
     assert "R$" in e4                      # estimativa de custo por hora (NFR-2)
+
+
+def test_readme_describes_e2a_position_subexperiment():
+    e2 = _section(README.read_text(), "E2")
+    for needle in ("make e2a-pos", "e2a_pos.csv", "cauda", "cab0-0", "cab8-8"):
+        assert needle in e2, needle

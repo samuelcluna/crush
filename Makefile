@@ -8,7 +8,7 @@ INVENTORY ?= infra/ansible/inventory.ini
 REPS ?= 3
 TF := terraform -chdir=infra/terraform
 
-.PHONY: setup test test-docker test-infra harness e1 e2 e2a e2b e2c e3 e3a e3b reproduce infra-catalog inventory infra-up infra-down infra-check ceph-install e4 e4c e4-analyze
+.PHONY: setup test test-docker test-infra harness e1 e2 e2a e2b e2c e2a-pos e3 e3a e3b reproduce infra-catalog inventory infra-up infra-down infra-check ceph-install e4 e4c e4-analyze
 
 setup:
 	uv sync --frozen
@@ -31,7 +31,7 @@ e1:
 	$(CRUSHREPRO) run e1 --params $(PARAMS_DIR)/e1.yaml --out $(RESULTS_DIR)/e1
 	$(CRUSHREPRO) plot e1 --results $(RESULTS_DIR)/e1
 
-e2: e2a e2b e2c
+e2: e2a e2b e2c e2a-pos
 
 e2a e2b e2c:
 	$(CRUSHREPRO) run $@ --params $(PARAMS_DIR)/$@.yaml --out $(RESULTS_DIR)/$@
@@ -93,3 +93,7 @@ e4-analyze:
 e4c:
 	@test -n "$(SESSION)" || { echo "defina SESSION=<id>"; exit 1; }
 	$(CRUSHREPRO) e4 e4c --session $(SESSION)
+
+# Sub-experimento do E2a: sensibilidade à posição (S-64, S-67). Só CSV e meta.json.
+e2a-pos:
+	$(CRUSHREPRO) run e2a_pos --params $(PARAMS_DIR)/e2a_pos.yaml --out $(RESULTS_DIR)/e2a_pos

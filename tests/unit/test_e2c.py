@@ -69,3 +69,12 @@ def test_plot_e2c_two_panels(tmp_path):
     assert "straw (v0)" in labels and "straw (v1)" in labels and "straw2" in labels
     assert (tmp_path / "fig_e2c.png").exists()
     plt.close(fig)
+
+
+def test_reweight_factor_applies_to_base_weight():
+    """R1-4: o novo peso é fator × peso do device no mapa base, não fator × 1,0."""
+    base = mapgen.flat_map("straw2", [2.0, 1.0, 2.0, 1.0])
+    changed = e2c.reweighted_map(base, 0, 1.5)
+    assert changed.devices[0] == pytest.approx(3.0)
+    assert mapgen.device_weights(changed)[0] == pytest.approx(3.0)
+    assert e2c.reweighted_map(e2c.base_map("straw2", "flat"), 0, 0.5).devices[0] == pytest.approx(0.5)

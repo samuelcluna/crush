@@ -7,9 +7,9 @@
 import argparse
 from pathlib import Path
 
-from crushrepro import config, e1, e2a, e2b, e2c, e3a, e3b, harness, plots
+from crushrepro import config, e1, e2a, e2a_pos, e2b, e2c, e3a, e3b, harness, plots
 
-RUNNERS = {"e1": e1.run, "e2a": e2a.run, "e2b": e2b.run, "e2c": e2c.run, "e3a": e3a.run, "e3b": e3b.run}
+RUNNERS = {"e1": e1.run, "e2a": e2a.run, "e2b": e2b.run, "e2c": e2c.run, "e2a_pos": e2a_pos.run, "e3a": e3a.run, "e3b": e3b.run}
 PLOTTERS = {"e1": plots.plot_e1, "e2a": plots.plot_e2a, "e2b": plots.plot_e2b, "e2c": plots.plot_e2c,
             "e3a": plots.plot_e3a, "e3b": plots.plot_e3b}
 

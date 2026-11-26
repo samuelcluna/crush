@@ -64,6 +64,11 @@ def changed_map(base: mapgen.CrushMap, device: int, new_weight: float) -> mapgen
     return mapgen.reweight(base, device, new_weight)
 
 
+def reweighted_map(base: mapgen.CrushMap, device: int, factor: float) -> mapgen.CrushMap:
+    """Novo peso = fator × peso do device no mapa base (R1-4; na spec, o osd.0 começa com 1,0)."""
+    return changed_map(base, device, base.devices[device] * factor)
+
+
 def diff_rows(rows: list[dict]) -> list[dict]:
     """straw2 contra cada straw, por cenário e fator: diff_abs = mf_base − mf_straw2; diff_rel = diff_abs / mf_base."""
     by_key = {(r["scenario"], float(r["factor"]), r["series"]): r for r in rows}
@@ -92,7 +97,7 @@ def run(params_path: Path, out_dir: Path, workdir: Path | None = None) -> None:
     points = plan(params)
     n, r, x_min, device = params["n_entries"], params["replicas"], params["x_min"], int(params["device"])
     bases = {(p.series, p.scenario): base_map(p.series, p.scenario) for p in points}
-    changed = {p: changed_map(bases[(p.series, p.scenario)], device, p.factor * 1.0) for p in points}
+    changed = {p: reweighted_map(bases[(p.series, p.scenario)], device, p.factor) for p in points}
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(MAX_WORKERS) as pool:
         workdir = Path(workdir or tmp)
 
