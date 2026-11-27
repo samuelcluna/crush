@@ -28,6 +28,11 @@ class RemoteError(RuntimeError):
     pass
 
 
+def _transient_ssh_failure(result) -> bool:
+    """Saída 255 é erro de conexão do ssh; "Permission denied" é autenticação e não passa sozinho."""
+    return result.returncode == SSH_CONNECTION_ERROR and "Permission denied" not in result.stderr
+
+
 def is_mutating(command: str) -> bool:
     return any(marker in command for marker in MUTATING_MARKERS)
 
@@ -82,8 +87,7 @@ class SshRemote:
         if is_mutating(command):
             result = self.runner(self.ssh_argv(command), capture_output=True, text=True, timeout=timeout_s)
         else:
-            result = self._with_retry(self.ssh_argv(command), command, timeout_s,
-                                      lambda r: r.returncode == SSH_CONNECTION_ERROR)
+            result = self._with_retry(self.ssh_argv(command), command, timeout_s, _transient_ssh_failure)
         if result.returncode != 0:
             raise RemoteError(f"ssh {command!r} saiu com {result.returncode}: {result.stderr.strip()}")
         return result.stdout

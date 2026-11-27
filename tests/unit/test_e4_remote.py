@@ -80,3 +80,18 @@ def test_remote_failure_marks_action_and_stops(tmp_path):
     record = json.loads((tmp_path / "remove-1" / "action.json").read_text())
     assert record["status"] == "remote_error" and "Connection timed out" in record["error"]
     assert Path(tmp_path / "remove-1").is_dir()
+
+
+def test_permission_denied_is_not_retried(tmp_path):
+    """Falha de autenticação (agente sem chave) não é passageira: não repete."""
+    calls = []
+
+    def runner(argv, **kw):
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 255, "", "ubuntu@x: Permission denied (publickey).")
+
+    sleeps = []
+    r = remote_mod.SshRemote("198.51.100.21", runner=runner, sleep=sleeps.append, log_path=tmp_path / "l.log")
+    with pytest.raises(remote_mod.RemoteError, match="Permission denied"):
+        r.run("ceph -s")
+    assert len(calls) == 1 and sleeps == []
