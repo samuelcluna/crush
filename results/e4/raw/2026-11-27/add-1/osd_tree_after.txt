@@ -1,0 +1,11 @@
+ID  CLASS  WEIGHT   TYPE NAME              STATUS  REWEIGHT  PRI-AFF
+-1         0.11691  root default                                    
+-3         0.03897      host crush-ceph-1                           
+ 0    hdd  0.01949          osd.0              up   1.00000  1.00000
+ 1    hdd  0.01949          osd.1              up   1.00000  1.00000
+-5         0.03897      host crush-ceph-2                           
+ 2    hdd  0.01949          osd.2              up   1.00000  1.00000
+ 3    hdd  0.01949          osd.3              up   1.00000  1.00000
+-7         0.03897      host crush-ceph-3                           
+ 4    hdd  0.01949          osd.4              up   1.00000  1.00000
+ 5    hdd  0.01949          osd.5              up   1.00000  1.00000
