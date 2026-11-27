@@ -15,7 +15,7 @@ from typing import Literal
 
 from crushrepro.crushrun import run_tool
 from crushrepro.e4 import analyze, collect, predict, strawswitch
-from crushrepro.e4.remote import Remote
+from crushrepro.e4.remote import Remote, RemoteError
 
 POOL_NAME = "rbd"
 ADD_OSD, REMOVE_OSD, VOLUME_OSD = 5, 0, 4
@@ -164,6 +164,11 @@ def _execute_change(remote: Remote, d: Path, record: dict, command: str, measure
         record["status"] = exc.status
         record["error"] = str(exc)
         raise
+    except RemoteError as exc:
+        # falha de ssh/scp depois das novas tentativas: o estado real precisa ser conferido antes de reenviar
+        record["status"] = "remote_error"
+        record["error"] = str(exc)
+        raise E4ActionError("remote_error", str(exc)) from exc
     finally:
         (d / "action.json").write_text(json.dumps(record, indent=2) + "\n")
 

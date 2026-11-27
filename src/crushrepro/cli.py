@@ -59,14 +59,15 @@ def main(argv: list[str] | None = None) -> None:
         from crushrepro.e4 import remote, run
 
         session_dir = config.REPO_ROOT / "results" / "e4" / "raw" / args.session
-        node1 = remote.SshRemote.from_inventory(args.inventory)
+        node1 = remote.SshRemote.from_inventory(args.inventory, log_path=session_dir / "ssh_retries.log")
         run.record_versions(node1, session_dir)
         run.run_session(node1, session_dir, reps=args.reps)
     elif args.command == "e4" and args.e4_command == "e4c":
         from crushrepro.e4 import remote, run
 
         session_dir = config.REPO_ROOT / "results" / "e4" / "raw" / args.session
-        run.run_e4c(remote.SshRemote.from_inventory(args.inventory), session_dir)
+        run.run_e4c(remote.SshRemote.from_inventory(args.inventory, log_path=session_dir / "ssh_retries.log"),
+                    session_dir)
     elif args.command == "e4" and args.e4_command == "analyze":
         import matplotlib.pyplot as plt
 
