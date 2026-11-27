@@ -67,10 +67,20 @@ def _utc(t: datetime) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def precheck(remote: Remote) -> None:
+# Avisos que não mexem no posicionamento: tolerados por nome e registrados no action.json.
+# BLUESTORE_SLOW_OP_ALERT aparece com volumes de rede de 1000 IOPS e fica ativo depois das operações lentas.
+TOLERATED_HEALTH_CHECKS = frozenset({"BLUESTORE_SLOW_OP_ALERT"})
+
+
+def precheck(remote: Remote) -> list[str]:
+    """Confere o cluster antes de uma ação; devolve os avisos de saúde tolerados."""
     status = collect.ceph_json(remote, "-s")
-    if status["health"]["status"] != "HEALTH_OK":
-        raise E4ActionError("precheck_failed", f"health {status['health']['status']}")
+    health = status["health"]
+    checks = sorted(health.get("checks", {}))
+    if health["status"] != "HEALTH_OK":
+        blocking = [c for c in checks if c not in TOLERATED_HEALTH_CHECKS]
+        if health["status"] != "HEALTH_WARN" or blocking or not checks:
+            raise E4ActionError("precheck_failed", f"health {health['status']} {blocking or checks}")
     not_clean = [s for s in status["pgmap"]["pgs_by_state"] if s["state_name"] != "active+clean"]
     if not_clean:
         raise E4ActionError("precheck_failed", f"PGs fora de active+clean: {not_clean}")
@@ -80,6 +90,7 @@ def precheck(remote: Remote) -> None:
     for field in UPMAP_FIELDS:
         if dump.get(field):
             raise E4ActionError("precheck_failed", f"{field} não está vazio")
+    return [c for c in checks if c in TOLERATED_HEALTH_CHECKS]
 
 
 def _ups(pgs_json: dict, pool_id: int) -> dict[str, tuple[int, ...]]:
@@ -125,7 +136,7 @@ def _execute_change(remote: Remote, d: Path, record: dict, command: str, measure
     d.mkdir(parents=True, exist_ok=True)
     record.update(command=command, measured=measure, status="running", poll_interval_s=poll_interval_s)
     try:
-        precheck(remote)
+        record["health_warnings_tolerated"] = precheck(remote)
         pool_id, pg_num = collect.pool_info(remote, POOL_NAME)
         record.update(pool_id=pool_id, pg_num=pg_num)
         osdmap = d / "osdmap_before.bin"
