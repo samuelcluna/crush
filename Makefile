@@ -8,7 +8,7 @@ INVENTORY ?= infra/ansible/inventory.ini
 REPS ?= 3
 TF := terraform -chdir=infra/terraform
 
-.PHONY: setup test test-docker test-infra harness e1 e2 e2a e2b e2c e2a-pos e3 e3a e3b reproduce infra-catalog inventory infra-up infra-down infra-check ceph-install e4 e4c e4-analyze
+.PHONY: setup test check-secrets test-docker test-infra harness e1 e2 e2a e2b e2c e2a-pos e3 e3a e3b reproduce infra-catalog inventory infra-up infra-down infra-check ceph-install e4 e4c e4-analyze
 
 setup:
 	uv sync --frozen
@@ -42,6 +42,10 @@ e3: harness e3a e3b
 e3a e3b: harness
 	$(CRUSHREPRO) run $@ --params $(PARAMS_DIR)/$@.yaml --out $(RESULTS_DIR)/$@
 	$(CRUSHREPRO) plot $@ --results $(RESULTS_DIR)/$@
+
+# Higiene do histórico e de paper/ (T34): segredos, rascunhos e material do TCC.
+check-secrets:
+	uv run pytest -q tests/unit/test_history_hygiene.py
 
 # Comando único de E1 a E3 (FR-12). O manifesto de figuras entra quando existir (T35).
 reproduce: setup
