@@ -7,7 +7,7 @@
 import argparse
 from pathlib import Path
 
-from crushrepro import config, e1, e2a, e2a_pos, e2b, e2c, e3a, e3b, harness, plots
+from crushrepro import config, e1, e2a, e2a_pos, e2b, e2c, e3a, e3b, harness, manifest, plots
 
 RUNNERS = {"e1": e1.run, "e2a": e2a.run, "e2b": e2b.run, "e2c": e2c.run, "e2a_pos": e2a_pos.run, "e3a": e3a.run, "e3b": e3b.run}
 PLOTTERS = {"e1": plots.plot_e1, "e2a": plots.plot_e2a, "e2b": plots.plot_e2b, "e2c": plots.plot_e2c,
@@ -25,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
     plot.add_argument("experiment", choices=sorted(PLOTTERS))
     plot.add_argument("--results", type=Path, required=True)
     sub.add_parser("harness", help="compila build/crush_bench na imagem pinada do Ceph")
+    man = sub.add_parser("manifest", help="manifesto dos PNGs de results/ (sha256, pixels, dpi)")
+    man.add_argument("--results", type=Path, default=config.REPO_ROOT / "results")
+    man.add_argument("--out", type=Path, required=True)
     inv = sub.add_parser("inventory", help="gera o inventário do Ansible a partir de terraform output -json")
     inv.add_argument("--tf-output", type=Path, required=True)
     inv.add_argument("--out", type=Path, required=True)
@@ -51,6 +54,8 @@ def main(argv: list[str] | None = None) -> None:
         PLOTTERS[args.experiment](args.results)
     elif args.command == "harness":
         print(harness.build_harness(config.REPO_ROOT))
+    elif args.command == "manifest":
+        print(manifest.write_manifest(args.results, args.out))
     elif args.command == "inventory":
         from crushrepro.e4 import inventory
 

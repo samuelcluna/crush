@@ -8,7 +8,7 @@ INVENTORY ?= infra/ansible/inventory.ini
 REPS ?= 3
 TF := terraform -chdir=infra/terraform
 
-.PHONY: setup test check-secrets test-docker test-infra harness e1 e2 e2a e2b e2c e2a-pos e3 e3a e3b reproduce infra-catalog inventory infra-up infra-down infra-check ceph-install e4 e4c e4-analyze
+.PHONY: setup test check-secrets test-docker test-infra harness e1 e2 e2a e2b e2c e2a-pos e3 e3a e3b manifest reproduce infra-catalog inventory infra-up infra-down infra-check ceph-install e4 e4c e4-analyze
 
 setup:
 	uv sync --frozen
@@ -47,9 +47,13 @@ e3a e3b: harness
 check-secrets:
 	uv run pytest -q tests/unit/test_history_hygiene.py
 
-# Comando único de E1 a E3 (FR-12). O manifesto de figuras entra quando existir (T35).
+# Manifesto de figuras (AC-13.3): todo PNG de results/ com sha256, pixels e dpi.
+manifest:
+	$(CRUSHREPRO) manifest --results $(RESULTS_DIR) --out $(RESULTS_DIR)/figures_manifest.csv
+
+# Comando único de E1 a E3 (FR-12), fechando com o manifesto de figuras (T35).
 reproduce: setup
-	$(MAKE) e1 e2 e3 PARAMS_DIR=$(PARAMS_DIR) RESULTS_DIR=$(RESULTS_DIR)
+	$(MAKE) e1 e2 e3 manifest PARAMS_DIR=$(PARAMS_DIR) RESULTS_DIR=$(RESULTS_DIR)
 
 # T23: só data sources; não cria recursos. A API key vem de TF_VAR_api_key (NFR-4).
 infra-catalog:
