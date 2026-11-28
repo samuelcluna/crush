@@ -68,3 +68,30 @@ def test_readme_describes_e2a_position_subexperiment():
     e2 = _section(README.read_text(), "E2")
     for needle in ("make e2a-pos", "e2a_pos.csv", "cauda", "cab0-0", "cab8-8"):
         assert needle in e2, needle
+
+
+def test_readme_covers_e4c_health_tolerance_and_poll_resolution():
+    """R2-1 e R2-3: E4(c), aviso tolerado (S-71) e resolução efetiva do tempo."""
+    e4 = _section(README.read_text(), "E4")
+    for needle in ("make e4c SESSION=", "fig_e4c.png", "BLUESTORE_SLOW_OP_ALERT", "S-71", "14 a 16 s"):
+        assert needle in e4, needle
+    assert "a cada 5 s" not in e4
+
+
+def test_readme_documents_br_se1_staged_apply_import_and_destroy():
+    """Q1 (b): nota do 400 intermitente com os comandos do runbook (S-70, S-72); o Makefile não muda (S-73)."""
+    e4 = _section(README.read_text(), "E4")
+    for needle in ("400", "S-70", "S-72", "-parallelism=1 -target=", "terraform -chdir=infra/terraform import",
+                   "destroy -input=false -parallelism=1 -refresh=false"):
+        assert needle in e4, needle
+
+
+def test_readme_documents_e4_code_provenance():
+    """R2-5: o ciclo rodou em acfad77; o meta.json aponta para 15e3adb, com o mesmo código fora de results/."""
+    e4 = _section(README.read_text(), "E4")
+    assert "acfad77" in e4 and "15e3adb" in e4
+
+
+def test_readme_reproduce_mentions_manifest():
+    text = README.read_text()
+    assert "make manifest" in text and "figures_manifest.csv" in text

@@ -151,12 +151,44 @@ make infra-up CONFIRM=yes                   # cria VMs, volumes e IPs; mostra os
 make inventory                              # infra/ansible/inventory.ini (não versionado)
 make ceph-install                           # cephadm, OSDs, pool rbd e 5 GiB de dados
 make e4 SESSION=<id>                        # 3 ciclos de adição, remoção e restauração (REPS=3)
-make e4-analyze SESSION=<id>                # results/e4/*.csv, meta.json e PNGs
+make e4c SESSION=<id>                       # E4(c): straw contra straw2 com reweight do osd.2
+make e4-analyze SESSION=<id>                # results/e4/*.csv, meta.json e PNGs (inclui fig_e4c.png)
 make infra-down CONFIRM=yes                 # destrói tudo
 make infra-check                            # falha se ainda houver recurso no estado do Terraform
 ```
 
 `infra-up` e `infra-down` recusam rodar sem `CONFIRM=yes`. `infra-up` também recusa sem `TF_VAR_api_key`. Ao fim de cada sessão, destrua a infraestrutura com `make infra-down CONFIRM=yes`, rode `make infra-check` e confira no console da Magalu que não sobrou VM, volume nem IP público.
+
+### Nota: 400 intermitente na API da br-se1 (S-70, S-72)
+
+Na br-se1, a API da Magalu devolve de vez em quando um 400 em leituras (GET) de recursos que existem. Um `make infra-up` que cria tudo de uma vez pode parar no meio, e um destroy com refresh pode falhar antes de apagar qualquer coisa. Os alvos do Makefile continuam como estão (S-73). Nas sessões de 2026-11-27 e 2026-11-28, funcionou o procedimento abaixo, rodado à mão com as mesmas variáveis de ambiente:
+
+```
+terraform -chdir=infra/terraform init -input=false
+# apply em etapas, uma de cada vez, sempre com -parallelism=1 (S-70)
+terraform -chdir=infra/terraform apply -input=false -parallelism=1 -target=mgc_ssh_keys.lab -target=mgc_network_security_groups.lab -target=mgc_network_security_groups_rules.egress -target=mgc_network_security_groups_rules.ssh_admin
+terraform -chdir=infra/terraform apply -input=false -parallelism=1 -target=mgc_network_public_ips.node
+terraform -chdir=infra/terraform apply -input=false -parallelism=1 -target=mgc_virtual_machine_instances.node
+terraform -chdir=infra/terraform apply -input=false -parallelism=1 -target=mgc_network_security_groups_rules.ceph_internal -target=mgc_block_storage_volumes.osd
+terraform -chdir=infra/terraform apply -input=false -parallelism=1 -target=mgc_block_storage_volume_attachment.osd -target=mgc_network_public_ips_attach.node
+terraform -chdir=infra/terraform apply -input=false -parallelism=1
+```
+
+Se uma etapa falhar antes de criar algo, repita o mesmo comando com `-refresh=false` (S-72). Se falhar depois de criar um recurso que ficou fora do state, pegue o id no console e traga o recurso de volta com import, por exemplo:
+
+```
+terraform -chdir=infra/terraform import -input=false 'mgc_virtual_machine_instances.node[1]' <id>
+terraform -chdir=infra/terraform import -input=false 'mgc_block_storage_volumes.osd[4]' <id>
+```
+
+Depois repita a etapa com `-refresh=false`. O plano não pode propor substituir nem destruir o recurso importado. O `mgc_block_storage_volume_attachment` não tem import no provider 0.56.0: se o órfão for um attachment, desanexe o volume no console, sem apagá-lo, e repita a etapa 5.
+
+Para destruir, use `-refresh=false` já na primeira tentativa (S-72). Com refresh, o destroy de 2026-11-28 falhou várias vezes num 400 de leitura; sem refresh, passou de primeira:
+
+```
+terraform -chdir=infra/terraform destroy -input=false -parallelism=1 -refresh=false
+make infra-check
+```
 
 ### O que o E4 mede
 
@@ -166,9 +198,17 @@ Cada ciclo faz três passos:
 - (b) remoção: o peso do osd.0 vai a 0;
 - (c) restauração, que não é medida.
 
-Antes de cada ação medida, o orquestrador confere `HEALTH_OK`, o balancer desligado e a ausência de upmap e pg_temp. Ele baixa o osdmap e prevê os up sets com o `osdmaptool` da imagem local, sem `--mark-up-in`. Depois roda o `ceph osd crush reweight` e consulta o cluster a cada 5 s até três condições valerem juntas: epoch novo, todos os PGs `active+clean` e up sets iguais aos do osdmap atual.
+Antes de cada ação medida, o orquestrador confere a saúde do cluster, o balancer desligado e a ausência de upmap e pg_temp. Ele baixa o osdmap e prevê os up sets com o `osdmaptool` da imagem local, sem `--mark-up-in`. Depois roda o `ceph osd crush reweight` e consulta o cluster até três condições valerem juntas: epoch novo, todos os PGs `active+clean` e up sets iguais aos do osdmap atual.
+
+A checagem de saúde aceita `HEALTH_OK` e também `HEALTH_WARN` quando o único aviso é `BLUESTORE_SLOW_OP_ALERT` (S-71). Esse aviso apareceu nos volumes de bloco da Magalu durante as duas sessões. Qualquer outro aviso, `HEALTH_WARN` sem checks ou `HEALTH_ERR` aborta a ação. O aviso tolerado fica registrado em `health_warnings_tolerated`, no `action.json`.
+
+Entre uma consulta e outra há uma pausa nominal de 5 s, mas cada amostra também faz três leituras por SSH com `cephadm shell` e roda o `osdmaptool` local. Nos `poll.csv` da sessão 2026-11-27, o intervalo efetivo entre amostras foi de 14 a 16 s, e a primeira amostra saiu de 7 a 9 s depois do início da ação. Na prática, o tempo de rebalanceamento tem resolução de cerca de 15 s: a diferença entre repetições da mesma ação (por exemplo, 52,5 s contra 66,1 s na adição) cabe num passo de amostragem e não deve ser lida como variação do rebalanceamento.
+
+O E4(c) (`make e4c SESSION=<id>`) roda na mesma sessão, depois dos ciclos. Ele troca o algoritmo dos 3 hosts para straw, faz o reweight do osd.2 para metade do peso e de volta, repete tudo com straw2 e compara as frações remapeadas em `fig_e4c.png`.
 
 Os dados brutos ficam em `results/e4/raw/<sessão>/<ação>-<rep>/`: osdmap, crushmap, `pgs_brief`, `osd df`, `ceph -s`, `osd tree`, a previsão, o `poll.csv` e o `action.json`. Esses arquivos são versionados.
+
+Procedência do código da sessão 2026-11-27: os ciclos do E4 rodaram no commit `acfad77`, e o E4(c) e o `make e4-analyze` rodaram em `15e3adb`. O `git_commit` do `results/e4/raw/2026-11-27/meta.json` é `15e3adb`, porque o `e4-analyze` regrava esse arquivo. Fora de `results/`, os dois commits têm o mesmo código (`git diff acfad77 15e3adb -- . ':!results'` vem vazio), então os ciclos e o E4(c) usaram o mesmo código.
 
 ## Reprodução de E1 a E3
 
@@ -176,7 +216,7 @@ Os dados brutos ficam em `results/e4/raw/<sessão>/<ação>-<rep>/`: osdmap, cru
 make reproduce
 ```
 
-Num clone novo, com os pré-requisitos instalados, esse comando faz o `make setup` e roda `make e1`, `make e2` e `make e3`, sem passo manual. Ele sobrescreve `results/`. Os CSVs de E1 e E2 saem idênticos aos versionados; os tempos do E3 variam de máquina para máquina. Para um teste rápido: `make reproduce PARAMS_DIR=params/smoke RESULTS_DIR=/tmp/crush-smoke`.
+Num clone novo, com os pré-requisitos instalados, esse comando faz o `make setup` e roda `make e1`, `make e2`, `make e3` e `make manifest`, sem passo manual. O `make manifest` grava `results/figures_manifest.csv`, com sha256, tamanho em pixels e dpi de cada PNG. Ele sobrescreve `results/`. Os CSVs de E1 e E2 saem idênticos aos versionados; os tempos do E3 variam de máquina para máquina. Para um teste rápido: `make reproduce PARAMS_DIR=params/smoke RESULTS_DIR=/tmp/crush-smoke`.
 
 ## Testes
 
