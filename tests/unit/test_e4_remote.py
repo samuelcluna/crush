@@ -95,3 +95,20 @@ def test_permission_denied_is_not_retried(tmp_path):
     with pytest.raises(remote_mod.RemoteError, match="Permission denied"):
         r.run("ceph -s")
     assert len(calls) == 1 and sleeps == []
+
+
+@pytest.mark.parametrize("stderr", ["ubuntu@x: Permission denied (publickey).",
+                                    "scp: /var/tmp/e4/osdmap.bin: No such file or directory"])
+def test_fetch_does_not_retry_permanent_failures(tmp_path, stderr):
+    """R2-4: o scp segue a regra do 23bab26; autenticação e arquivo ausente não passam sozinhos."""
+    calls = []
+
+    def runner(argv, **kw):
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 255 if "Permission" in stderr else 1, "", stderr)
+
+    sleeps = []
+    r = remote_mod.SshRemote("198.51.100.21", runner=runner, sleep=sleeps.append, log_path=tmp_path / "l.log")
+    with pytest.raises(remote_mod.RemoteError):
+        r.fetch("/var/tmp/e4/osdmap.bin", tmp_path / "osdmap.bin")
+    assert len(calls) == 1 and sleeps == []

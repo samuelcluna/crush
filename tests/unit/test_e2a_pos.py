@@ -62,3 +62,16 @@ def test_optimal_matches_k_over_w():
 def test_plan_rejects_unknown_position():
     with pytest.raises(ValueError):
         e2a_pos.plan({"q1": {"k": [10]}, "q2": {"algs": ["list"], "positions": ["cab9-9"], "k": 10}})
+
+
+def test_tail_removal_uses_public_mapgen_api():
+    """R2-7: e2a_pos não depende de função privada do mapgen."""
+    assert "mapgen._" not in (config.REPO_ROOT / "src" / "crushrepro" / "e2a_pos.py").read_text()
+    base = mapgen.rush_p_emulation(n_leaves=3, leaf_size=2, leaf_type="shelf")
+    assert mapgen.render(mapgen.remove_at(base, "root", 0)) == mapgen.render(mapgen._remove_at(base, "root", 0))
+
+
+@pytest.mark.parametrize("k", [15, 0, 7300])
+def test_plan_rejects_k_out_of_range_or_not_multiple(k):
+    with pytest.raises(ValueError, match=r"múltiplo de 10 entre 10 e 7290"):
+        e2a_pos.plan({"q1": {"k": [k]}, "q2": {"algs": ["list"], "positions": ["cab0-0"], "k": 10}})

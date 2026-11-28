@@ -33,6 +33,14 @@ def _transient_ssh_failure(result) -> bool:
     return result.returncode == SSH_CONNECTION_ERROR and "Permission denied" not in result.stderr
 
 
+PERMANENT_SCP_ERRORS = ("Permission denied", "No such file or directory")
+
+
+def _transient_scp_failure(result) -> bool:
+    """O scp sai com 1 também em falha de conexão; autenticação e arquivo ausente não passam sozinhos."""
+    return not any(marker in result.stderr for marker in PERMANENT_SCP_ERRORS)
+
+
 def is_mutating(command: str) -> bool:
     return any(marker in command for marker in MUTATING_MARKERS)
 
@@ -94,6 +102,7 @@ class SshRemote:
 
     def fetch(self, remote_path: str, local_path: Path) -> None:
         Path(local_path).parent.mkdir(parents=True, exist_ok=True)
-        result = self._with_retry(self.scp_argv(remote_path, local_path), f"scp {remote_path}", 600, lambda r: True)
+        result = self._with_retry(self.scp_argv(remote_path, local_path), f"scp {remote_path}", 600,
+                                  _transient_scp_failure)
         if result.returncode != 0:
             raise RemoteError(f"scp {remote_path} saiu com {result.returncode}: {result.stderr.strip()}")

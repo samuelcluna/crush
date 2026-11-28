@@ -61,7 +61,7 @@ def plan(params: dict) -> list[Point]:
             points.append(Point(series, position, int(q2["k"])))
     for p in points:
         if p.k % SHELF_SIZE or not 0 < p.k <= BASE_DEVICES:
-            raise ValueError(f"k = {p.k} precisa ser múltiplo de {SHELF_SIZE}")
+            raise ValueError(f"k = {p.k} precisa ser múltiplo de {SHELF_SIZE} entre {SHELF_SIZE} e {BASE_DEVICES}")
     return points
 
 
@@ -71,7 +71,7 @@ def changed_map(base: mapgen.CrushMap, point: Point) -> mapgen.CrushMap:
         # cauda da root list = itens mais antigos (posições 0, 1, ...); remove de trás para frente
         out = base
         for position in reversed(range(shelves)):
-            out = mapgen._remove_at(out, "root", position)
+            out = mapgen.remove_at(out, "root", position)
         return out
     return mapgen.add_shelves_to(base, point.position, shelves)
 

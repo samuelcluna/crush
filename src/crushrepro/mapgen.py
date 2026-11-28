@@ -297,10 +297,14 @@ def _explicit_pos(bucket: Bucket) -> None:
         bucket.items[:] = [replace(it, pos=k if it.pos is None else it.pos) for k, it in enumerate(bucket.items)]
 
 
-def _remove_at(m: CrushMap, bucket: str, index: int) -> CrushMap:
+def remove_at(m: CrushMap, bucket: str, index: int) -> CrushMap:
+    """Cópia de ``m`` sem o item na posição ``index`` de ``bucket``."""
     out = copy.deepcopy(m)
     _Index(out).remove(bucket, index)
     return out
+
+
+_remove_at = remove_at  # nome antigo, ainda usado pelos testes de integração
 
 
 def add_item(m: CrushMap, bucket: str, weight: float) -> CrushMap:
