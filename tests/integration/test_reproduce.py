@@ -5,6 +5,7 @@ não rastreado, fora do .gitignore) é copiado por cima; depois do commit, essa 
 As saídas vão para diretórios novos, então nada pré-existente conta como resultado.
 """
 
+import csv
 import shutil
 import subprocess
 
@@ -20,6 +21,7 @@ EXPECTED = {
     "e2a": {"e2a.csv", "meta.json", "fig_e2a_fig5.png"},
     "e2b": {"e2b.csv", "meta.json", "fig_e2b_fig6.png"},
     "e2c": {"e2c.csv", "e2c_diff.csv", "meta.json", "fig_e2c.png"},
+    "e2a_pos": {"e2a_pos.csv", "meta.json"},
     "e3a": {"e3a.csv", "e3a_reps.csv", "meta.json", "fig_e3a_fig7.png"},
     "e3b": {"e3b.csv", "e3b_reps.csv", "meta.json", "fig_e3b_fig8.png"},
 }
@@ -61,8 +63,18 @@ def test_fresh_clone_reproduce_smoke(reproduced):
 def test_reproduce_twice_e1_e2_identical(reproduced):
     first, second = reproduced
     compared = 0
-    for exp in ("e1", "e2a", "e2b", "e2c"):
+    for exp in ("e1", "e2a", "e2b", "e2c", "e2a_pos"):
         for csv_path in sorted((first / exp).glob("*.csv")):
             assert csv_path.read_bytes() == (second / exp / csv_path.name).read_bytes(), csv_path.name
             compared += 1
-    assert compared == 8   # 4 do E1, 1 do E2a, 1 do E2b e 2 do E2c
+    assert compared == 9   # 4 do E1, 1 do E2a, 1 do E2b, 2 do E2c e 1 do e2a_pos
+
+
+def test_reproduce_writes_figures_manifest(reproduced):
+    """R2-2: o `make reproduce` fecha com o manifesto de todos os PNGs da rodada (AC-13.3)."""
+    out = reproduced[0]
+    with open(out / "figures_manifest.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    pngs = sorted(f"{out.name}/{p.relative_to(out).as_posix()}" for p in out.rglob("*.png"))
+    assert [r["path"] for r in rows] == pngs and len(pngs) >= 8
+    assert {r["dpi"] for r in rows} == {"300"}
