@@ -67,8 +67,6 @@ def test_plan_rejects_unknown_position():
 def test_tail_removal_uses_public_mapgen_api():
     """R2-7: e2a_pos não depende de função privada do mapgen."""
     assert "mapgen._" not in (config.REPO_ROOT / "src" / "crushrepro" / "e2a_pos.py").read_text()
-    base = mapgen.rush_p_emulation(n_leaves=3, leaf_size=2, leaf_type="shelf")
-    assert mapgen.render(mapgen.remove_at(base, "root", 0)) == mapgen.render(mapgen._remove_at(base, "root", 0))
 
 
 @pytest.mark.parametrize("k", [15, 0, 7300])

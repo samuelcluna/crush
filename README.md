@@ -161,7 +161,7 @@ make infra-check                            # falha se ainda houver recurso no e
 
 ### Nota: 400 intermitente na API da br-se1 (S-70, S-72)
 
-Na br-se1, a API da Magalu devolve de vez em quando um 400 em leituras (GET) de recursos que existem. Um `make infra-up` que cria tudo de uma vez pode parar no meio, e um destroy com refresh pode falhar antes de apagar qualquer coisa. Os alvos do Makefile continuam como estão (S-73). Nas sessões de 2026-11-27 e 2026-11-28, funcionou o procedimento abaixo, rodado à mão com as mesmas variáveis de ambiente:
+Na br-se1, a API da Magalu devolve de vez em quando um 400 em leituras (GET) de recursos que existem. Um `make infra-up` que cria tudo de uma vez pode parar no meio, e um destroy com refresh pode falhar antes de apagar qualquer coisa. Os alvos do Makefile continuam como estão (S-73). O procedimento abaixo funcionou no apply de 2026-11-26 e no destroy de 2026-11-28. Ele é rodado à mão, com as mesmas variáveis de ambiente:
 
 ```
 terraform -chdir=infra/terraform init -input=false
