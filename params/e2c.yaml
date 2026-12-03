@@ -1,0 +1,9 @@
+# E2c: mudança de peso, straw contra straw2 (FR-5, QP2, evolução). Desenho de S-6 e S-15.
+experiment: e2c
+n_entries: 100000          # S-5
+replicas: 3                # D-13
+x_min: 0
+series: [straw_v0, straw_v1, straw2]
+scenarios: [flat, hier]
+factors: [0.5, 1.5, 2.0]   # novo peso do osd.0 = fator × 1,0
+device: 0

@@ -1,0 +1,6 @@
+t_utc,epoch,n_active_clean,n_pgs,states
+2026-11-27T16:39:07Z,207,61,128,active+recovery_wait+degraded:63;active+clean:61;active+recovering:3;active+recovery_wait+undersized+degraded+remapped:1
+2026-11-27T16:39:22Z,207,82,128,active+clean:82;active+recovery_wait+degraded:43;active+recovering:2;active+recovery_wait+undersized+degraded+remapped:1
+2026-11-27T16:39:36Z,207,107,128,active+clean:107;active+recovery_wait+degraded:19;active+recovery_wait+undersized+degraded+remapped:1;active+recovering:1
+2026-11-27T16:39:52Z,211,120,128,active+clean:120;active+recovery_wait+degraded:6;active+recovering:2
+2026-11-27T16:40:06Z,211,128,128,active+clean:128

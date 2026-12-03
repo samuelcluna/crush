@@ -1,0 +1,6 @@
+t_utc,epoch,n_active_clean,n_pgs,states
+2026-11-27T16:29:21Z,178,62,128,active+recovery_wait+degraded:65;active+clean:62;active+recovering:1
+2026-11-27T16:29:36Z,178,81,128,active+clean:81;active+recovery_wait+degraded:46;active+recovering:1
+2026-11-27T16:29:50Z,178,101,128,active+clean:101;active+recovery_wait+degraded:26;active+recovering:1
+2026-11-27T16:30:05Z,180,126,128,active+clean:126;active+recovery_wait+degraded:2
+2026-11-27T16:30:20Z,180,128,128,active+clean:128

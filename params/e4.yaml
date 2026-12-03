@@ -1,0 +1,20 @@
+# E4: validação em cluster real (FR-8, FR-9, QP4). Desenho de S-17, S-18, S-25 e S-31.
+# Nomes do catálogo confirmados na T23 (br-ne1, 2026-11-25) e de novo na br-se1 (S-69, 2026-11-26);
+# nenhum id da conta fica aqui (S-60).
+experiment: e4
+n_entries: 128             # = pg_num (seção "meta.json" da spec)
+replicas: 3                # size do pool (D-13)
+x_min: 0
+catalog:
+  region: br-se1                   # S-69
+  availability_zone: br-se1-a
+  machine_type: BV2-4-20           # 2 vCPU, 4096 MB, 20 GB
+  image: cloud-ubuntu-24.04 LTS
+  volume_type: cloud_nvme1k        # NVMe, 1000 IOPS
+  vpc_name: vpc_default            # S-60
+pool: {name: rbd, pg_num: 128, size: 3, min_size: 2, data_gib: 5}
+reps: 3                    # menos só por decisão do usuário (D-26)
+poll_interval_s: 5
+timeout_s: 7200
+actions: {add_osd: 5, remove_osd: 0}   # osd.5 de 0 a w_vol; osd.0 a 0 (S-18, S-25)
+e4c: {osd: 2, factor: 0.5}             # reweight do osd.2 para 0,5 × w_vol (desejável, FR-10)

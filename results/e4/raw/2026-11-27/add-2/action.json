@@ -1,0 +1,20 @@
+{
+  "action": "add",
+  "osd_id": 5,
+  "w_after": 0.0194854736328125,
+  "command": "sudo cephadm --image quay.io/ceph/ceph:v19.2.7-20261009@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e shell -- ceph osd crush reweight osd.5 0.0194854736328125",
+  "measured": true,
+  "status": "ok",
+  "poll_interval_s": 5,
+  "health_warnings_tolerated": [
+    "BLUESTORE_SLOW_OP_ALERT"
+  ],
+  "pool_id": 2,
+  "pg_num": 128,
+  "w_before": 0,
+  "epoch_before": 163,
+  "t_start_utc": "2026-11-27T16:25:00Z",
+  "epoch_after": 170,
+  "t_clean_utc": "2026-11-27T16:25:53Z",
+  "time_to_clean_s": 52.566537
+}

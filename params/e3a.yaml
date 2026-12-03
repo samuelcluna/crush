@@ -1,0 +1,11 @@
+# E3a: tempo de mapeamento por tamanho de cluster (FR-6, QP3, Fig. 7). Desenho de S-12, S-13, S-14 e S-42.
+experiment: e3a
+n_entries: 1000000         # N mapeamentos por repetição (S-12)
+replicas: 3                # D-13
+x_min: 0
+series: [crush-tree, crush-list, crush-straw, crush-straw2, rush_t, rush_p]
+depths: [2, 3, 4, 5]       # 8^d = 64, 512, 4096 e 32768 devices (eixo da Fig. 7)
+rush_t_shapes: {2: [2, 4], 3: [8, 8], 4: [16, 32], 5: [64, 64]}   # subárvores × folhas (S-42)
+warmup: 1
+reps: 10
+equivalence_n: 1000        # x conferidos contra o crushtool antes de medir (T18)

@@ -1,0 +1,8 @@
+# Sub-experimento do E2a: sensibilidade à posição (S-64, S-67; Q1 e Q2 do review parcial).
+# As séries do E2a não mudam; isto acrescenta pontos para explicar as divergências da S-51.
+experiment: e2a_pos
+n_entries: 100000          # S-5
+replicas: 3                # D-13
+x_min: 0
+q1: {k: [10, 30, 90]}                     # RUSH_P: remoção das shelves mais antigas (cauda da root list)
+q2: {algs: [list, tree], positions: [cab0-0, cab4-4, cab8-8], k: 10}   # shelf nova num cabinet fixo

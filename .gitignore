@@ -1,0 +1,28 @@
+build/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Terraform: estado, variáveis e cache
+infra/terraform/.terraform/
+infra/terraform/catalog/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+# Ansible: inventário gerado (IPs)
+infra/ansible/inventory.ini
+# Chaves e segredos
+*.pem
+id_*
+!id_*.pub
+.env
+# Materiais que não podem ser versionados (D-21)
+rascunho_spec.md
+_tcc__Samuel__PFPr.zip
+tcc/
+source.tex
+# Artigo: só o PDF final entra em paper/
+paper/*
+!paper/*.pdf

@@ -1,0 +1,9 @@
+{
+  "action": "remove",
+  "osd_id": 0,
+  "w_after": 0.0,
+  "command": "sudo cephadm --image quay.io/ceph/ceph:v19.2.7-20261009@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e shell -- ceph osd crush reweight osd.0 0.0",
+  "measured": true,
+  "status": "running",
+  "poll_interval_s": 5
+}

@@ -1,0 +1,8 @@
+# E2a reduzido para os testes de integração.
+experiment: e2a
+n_entries: 2000
+replicas: 3
+x_min: 0
+configs: [crush-straw2, rush_p]
+ops: [add, remove]
+points: [10, 90]

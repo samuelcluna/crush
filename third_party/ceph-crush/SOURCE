@@ -1,0 +1,7 @@
+Origem: https://github.com/ceph/ceph
+Tag: v19.2.7
+Commit: 9ec952b9f9668e9fa97e29a4c2b51e951674df2a
+Arquivos: src/crush/{crush,mapper,hash,builder}.{c,h}, src/crush/crush_compat.h, src/crush/crush_ln_table.h,
+          src/include/int_types.h, COPYING-LGPL2.1 (como COPYING.LGPL-2.1); include/acconfig.h é vazio.
+Baixado em: 2026-11-25
+Licença: LGPL-2.1 (ver COPYING.LGPL-2.1)

@@ -1,0 +1,11 @@
+scenario_id,osd_id,weight,observed,expected
+straw2-n10-het,0,1.0,220,200.0
+straw2-n10-het,1,2.0,389,400.0
+straw2-n10-het,2,1.0,200,200.0
+straw2-n10-het,3,2.0,398,400.0
+straw2-n10-het,4,1.0,208,200.0
+straw2-n10-het,5,2.0,388,400.0
+straw2-n10-het,6,1.0,216,200.0
+straw2-n10-het,7,2.0,384,400.0
+straw2-n10-het,8,1.0,210,200.0
+straw2-n10-het,9,2.0,387,400.0

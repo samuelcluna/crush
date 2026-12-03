@@ -1,0 +1,55 @@
+{
+  "experiment": "e4",
+  "created_utc": "2026-11-27T20:16:38Z",
+  "git_commit": "15e3adb4deaee18a834fda0b20982ae68ed02079",
+  "git_dirty": false,
+  "ceph_image": "quay.io/ceph/ceph:v19.2.7-20261009@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e",
+  "ceph_version": "ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)",
+  "tunables": {
+    "choose_local_tries": 0,
+    "choose_local_fallback_tries": 0,
+    "choose_total_tries": 50,
+    "chooseleaf_descend_once": 1,
+    "chooseleaf_vary_r": 1,
+    "chooseleaf_stable": 1,
+    "straw_calc_version": 1,
+    "allowed_bucket_algs": 54
+  },
+  "n_entries": 128,
+  "replicas": 3,
+  "x_min": 0,
+  "x_max": 127,
+  "seed": null,
+  "params_file": "params/e4.yaml",
+  "params_sha256": "8f42358063019e026960a4c59eadbeb3bbffb6dd3ee46a5fac15ea9baa4edd93",
+  "hardware": {
+    "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_count": 12,
+    "ram_gb": 15.5,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-43-generic",
+    "docker_version": "29.10.0"
+  },
+  "extra": {
+    "region": "br-se1",
+    "machine_type": "BV2-4-20",
+    "volume_type": "cloud_nvme1k",
+    "ceph_versions_cluster": {
+      "mon": {
+        "ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)": 3
+      },
+      "mgr": {
+        "ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)": 2
+      },
+      "osd": {
+        "ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)": 6
+      },
+      "overall": {
+        "ceph version 19.2.7 (9ec952b9f9668e9fa97e29a4c2b51e951674df2a) squid (stable)": 11
+      }
+    },
+    "versions_match_local_image": true,
+    "pool_id": 2,
+    "pg_num": 128
+  }
+}

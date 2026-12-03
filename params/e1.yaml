@@ -1,0 +1,23 @@
+# E1: distribuição dos dados (FR-2, QP1, Seção 4.1). Cenários de S-4, com tree em 64 OSDs (S-36).
+experiment: e1
+n_entries: 100000          # S-5
+replicas: 3                # D-13
+x_min: 0
+scenarios:
+  - {alg: uniform, n_osds: 100,  weights: homogeneous}
+  - {alg: list,    n_osds: 100,  weights: homogeneous}
+  - {alg: list,    n_osds: 100,  weights: heterogeneous}
+  - {alg: tree,    n_osds: 64,   weights: homogeneous}
+  - {alg: tree,    n_osds: 64,   weights: heterogeneous}
+  - {alg: straw,   n_osds: 100,  weights: homogeneous}
+  - {alg: straw,   n_osds: 100,  weights: heterogeneous}
+  - {alg: straw2,  n_osds: 100,  weights: homogeneous}
+  - {alg: straw2,  n_osds: 100,  weights: heterogeneous}
+  - {alg: straw2,  n_osds: 10,   weights: homogeneous}
+  - {alg: straw2,  n_osds: 10,   weights: heterogeneous}
+  - {alg: straw2,  n_osds: 1000, weights: homogeneous}
+  - {alg: straw2,  n_osds: 1000, weights: heterogeneous}
+weights_profiles:
+  homogeneous: {all: 1.0}
+  heterogeneous: {even_ids: 1.0, odd_ids: 2.0}
+alpha: 0.05                # D-15

@@ -1,0 +1,36 @@
+# Valores fixos do E4; conferidos no grupo A da spec (S-1, S-17, S-26, S-30).
+ansible_user: ubuntu                     # usuário padrão do Ubuntu 24.04 na Magalu
+ceph_image: "quay.io/ceph/ceph:v19.2.7-20261009@sha256:3fc0a79f1c671f0e75be24ba77a4ab32227e5ea080e16dfc0840a1dc6c30bf7e"
+cephadm_url: "https://download.ceph.com/rpm-19.2.7/el9/noarch/cephadm"
+cephadm_sha256: "f69e05331715f4c4e44eb223224f4fec441556031857a299b377d29993697eb4"
+container_engine: podman                 # S-26; a role common troca para docker se o Podman falhar
+
+# Comandos do Ceph no node1, sempre pela imagem pinada
+cephadm_engine_flag: "{{ '--docker ' if container_engine == 'docker' else '' }}"
+cephadm_cmd: "cephadm {{ cephadm_engine_flag }}--image {{ ceph_image }}"
+ceph_shell: "{{ cephadm_cmd }} shell --"
+ceph: "{{ ceph_shell }} ceph"
+
+osd_memory_target: 1073741824            # 1 GiB (S-17)
+pool_name: rbd
+pg_num: 128
+pool_size: 3
+pool_min_size: 2
+bench_image: bench
+bench_image_size: 6G
+
+# Discos dos OSDs: achados pelo lsblk, sem nome fixo (S-32). Volumes de "20 GB" podem ser 20e9 ou 20 GiB.
+osd_disk_min_bytes: 19000000000
+osd_disk_max_bytes: 22000000000
+
+# Ordem fixa de criação, para os ids serem previsíveis (S-17)
+osd_layout:
+  - {host: node1, device: 0}
+  - {host: node1, device: 1}
+  - {host: node2, device: 0}
+  - {host: node2, device: 1}
+  - {host: node3, device: 0}
+spare_osd: {host: node3, device: 1, id: 5}   # criado com peso CRUSH 0
+
+health_retries: 120                      # 120 × 30 s = 1 h
+health_delay: 30

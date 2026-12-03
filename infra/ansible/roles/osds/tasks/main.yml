@@ -1,0 +1,31 @@
+- name: Cria os OSDs 0 a 4 em ordem fixa (osd.0 e osd.1 no node1, osd.2 e osd.3 no node2, osd.4 no node3)
+  ansible.builtin.command: >-
+    {{ ceph }} orch daemon add osd
+    {{ hostvars[item.host].ansible_facts.hostname }}:{{ hostvars[item.host].osd_devices[item.device] }}
+  loop: "{{ osd_layout }}"
+  changed_when: true
+
+- name: Peso CRUSH inicial 0 para o próximo OSD
+  ansible.builtin.command: "{{ ceph }} config set osd osd_crush_initial_weight 0"
+  changed_when: true
+
+- name: Cria o osd.5 (reserva) no node3
+  ansible.builtin.command: >-
+    {{ ceph }} orch daemon add osd
+    {{ hostvars[spare_osd.host].ansible_facts.hostname }}:{{ hostvars[spare_osd.host].osd_devices[spare_osd.device] }}
+  changed_when: true
+
+- name: Volta o peso CRUSH inicial ao padrão (tamanho em TiB)
+  ansible.builtin.command: "{{ ceph }} config rm osd osd_crush_initial_weight"
+  changed_when: true
+
+- name: Lê a árvore de OSDs
+  ansible.builtin.command: "{{ ceph }} osd tree -f json"
+  register: osd_tree
+  changed_when: false
+
+- name: Confere osd.0 a osd.5 e o osd.5 com peso CRUSH 0
+  ansible.builtin.assert:
+    that:
+      - (osd_tree.stdout | from_json).nodes | selectattr('type', 'equalto', 'osd') | map(attribute='id') | sort | list == [0, 1, 2, 3, 4, 5]
+      - ((osd_tree.stdout | from_json).nodes | selectattr('id', 'equalto', spare_osd.id) | first).crush_weight == 0

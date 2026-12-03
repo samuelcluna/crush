@@ -1,0 +1,67 @@
+- name: Verifica se o componente universe do apt está habilitado
+  ansible.builtin.command: grep -rqsE "^(Components:.*universe|deb .* universe)" /etc/apt/sources.list /etc/apt/sources.list.d/
+  register: universe_check
+  changed_when: false
+  failed_when: false
+
+- name: Habilita o componente universe (podman e docker.io estão nele)
+  ansible.builtin.apt_repository:
+    repo: "deb http://archive.ubuntu.com/ubuntu {{ ansible_facts['distribution_release'] }} universe"
+    state: present
+  when: universe_check.rc != 0
+
+- name: Instala lvm2, chrony e python3
+  ansible.builtin.apt:
+    name: [lvm2, chrony, python3]
+    state: present
+    update_cache: true
+
+- name: Instala o engine de containers (Podman, com Docker como alternativa; S-26)
+  block:
+    - name: Instala o Podman
+      ansible.builtin.apt:
+        name: podman
+        state: present
+      when: container_engine == 'podman'
+    - name: Instala o docker.io quando o engine escolhido é o Docker
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+      when: container_engine == 'docker'
+  rescue:
+    - name: O Podman falhou; instala o docker.io
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+    - name: Passa o cephadm para o Docker
+      ansible.builtin.set_fact:
+        container_engine: docker
+
+- name: Habilita o chrony
+  ansible.builtin.systemd_service:
+    name: chrony
+    enabled: true
+    state: started
+
+- name: Lista os discos
+  ansible.builtin.command: lsblk -J -b -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+  register: lsblk_out
+  changed_when: false
+
+- name: Seleciona os discos de 20 GB vazios (sem partição, sistema de arquivos ou ponto de montagem)
+  ansible.builtin.set_fact:
+    osd_devices: >-
+      {{ (lsblk_out.stdout | from_json).blockdevices
+         | selectattr('type', 'equalto', 'disk')
+         | rejectattr('children', 'defined')
+         | selectattr('fstype', 'none')
+         | selectattr('mountpoint', 'none')
+         | selectattr('size', 'ge', osd_disk_min_bytes)
+         | selectattr('size', 'le', osd_disk_max_bytes)
+         | map(attribute='name') | map('regex_replace', '^', '/dev/') | sort | list }}
+
+- name: Confere que há exatamente dois discos para OSD
+  ansible.builtin.assert:
+    that:
+      - osd_devices | length == 2
+    fail_msg: "esperados 2 discos de 20 GB vazios; encontrados {{ osd_devices }}"

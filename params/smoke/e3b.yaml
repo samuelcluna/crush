@@ -1,0 +1,10 @@
+# E3b reduzido para os testes de integração.
+experiment: e3b
+n_entries: 10000
+replicas: 1
+x_min: 0
+algs: [uniform, tree, list, straw, straw2]
+sizes: [4, 40]
+warmup: 1
+reps: 2
+equivalence_n: 200

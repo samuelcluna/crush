@@ -1,0 +1,4 @@
+# Copie para terraform.tfvars (ignorado pelo git) ou use variáveis de ambiente TF_VAR_*.
+# A API key NUNCA vai em arquivo: exporte TF_VAR_api_key no shell.
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+admin_cidr          = "203.0.113.10/32" # seu IP público em /32 (exemplo de documentação, RFC 5737)

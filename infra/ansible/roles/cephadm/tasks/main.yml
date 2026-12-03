@@ -1,0 +1,6 @@
+- name: Baixa o cephadm 19.2.7 e confere o sha256
+  ansible.builtin.get_url:
+    url: "{{ cephadm_url }}"
+    dest: /usr/local/sbin/cephadm
+    checksum: "sha256:{{ cephadm_sha256 }}"
+    mode: "0755"

@@ -1,0 +1,12 @@
+{
+  "nodes": {
+    "sensitive": false,
+    "type": ["list", ["object", {"name": "string", "private_ip": "string", "public_ip": "string"}]],
+    "value": [
+      {"name": "crush-ceph-2", "private_ip": "172.18.0.12", "public_ip": "198.51.100.22"},
+      {"name": "crush-ceph-1", "private_ip": "172.18.0.11", "public_ip": "198.51.100.21"},
+      {"name": "crush-ceph-3", "private_ip": "172.18.0.13", "public_ip": "198.51.100.23"}
+    ]
+  },
+  "volume_ids": {"sensitive": false, "type": ["list", "string"], "value": ["v0", "v1", "v2", "v3", "v4", "v5"]}
+}
